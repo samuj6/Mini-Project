@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PranaSetu — Health Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet"/>
+<style>
+/* ═══ RESET & BASE ══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8F9FC;
+  --card:#FFFFFF;
+  --sidebar:#0D1117;
+  --sidebar-text:rgba(255,255,255,0.45);
+  --sidebar-active:rgba(255,255,255,0.95);
+  --border:#E8ECF2;
+  --text:#0D1117;
+  --muted:#6B7280;
+  --primary:#1C4ED8;
+  --primary-light:#EFF6FF;
+  --primary-mid:#BFDBFE;
+  --green:#059669;
+  --green-light:#ECFDF5;
+  --amber:#D97706;
+  --amber-light:#FFFBEB;
+  --red:#DC2626;
+  --red-light:#FEF2F2;
+  --rose:#BE185D;
+  --rose-light:#FDF2F8;
+  --purple:#6D28D9;
+  --purple-light:#F5F3FF;
+  --teal:#0F766E;
+  --teal-light:#F0FDFA;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --shadow:0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.12);
+  --radius:14px;
+  --radius-sm:9px;
+  --radius-lg:20px;
+  --font:'DM Sans',sans-serif;
+  --font-display:'Playfair Display',serif;
+  --transition:all 0.18s ease;
+}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+input,select,textarea,button{font-family:var(--font);font-size:14px}
+button{cursor:pointer;border:none;background:none}
+a{text-decoration:none;color:inherit}
+img{display:block;max-width:100%}
+
+/* ═══ SCROLLBAR ══════════════════════════════════════════════ */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+
+/* ═══ UTILITY ════════════════════════════════════════════════ */
+.hidden{display:none!important}
+.fade-in{animation:fadeIn 0.35s ease forwards}
+.slide-up{animation:slideUp 0.4s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0.45),0 8px 24px rgba(220,38,38,0.3)}50%{box-shadow:0 0 0 18px transparent,0 8px 24px rgba(220,38,38,0.3)}}
+
+/* ═══ LAYOUT ═════════════════════════════════════════════════ */
+#app{width:100%;min-height:100vh}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+
+/* ═══ BUTTONS ════════════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:var(--radius-sm);font-weight:600;font-size:14px;transition:var(--transition);white-space:nowrap;letter-spacing:-0.01em}
+.btn:hover{opacity:0.86;transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(28,78,216,0.35)}
+.btn-secondary{background:var(--primary-light);color:var(--primary);border:1.5px solid var(--primary-mid)}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--bg);color:var(--text)}
+.btn-danger{background:var(--red);color:#fff;box-shadow:0 4px 14px rgba(220,38,38,0.3)}
+.btn-rose{background:var(--rose);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-full{width:100%}
+.btn-lg{padding:13px 28px;font-size:15px;border-radius:var(--radius)}
+.btn:disabled{opacity:0.45;cursor:not-allowed;transform:none}
+
+/* ═══ FORM ELEMENTS ══════════════════════════════════════════ */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:11px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:#FAFBFD;color:var(--text);font-size:14px;transition:border-color 0.15s;outline:none;appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);background:#fff}
+.field.has-right input{padding-right:44px}
+.field-right{position:relative}
+.field-right .eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;user-select:none;background:none;border:none}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+/* ═══ CARD ═══════════════════════════════════════════════════ */
+.card{background:var(--card);border-radius:var(--radius);padding:22px;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.card-hover{transition:var(--transition);cursor:pointer}
+.card-hover:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+
+/* ═══ BADGE ══════════════════════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.02em}
+.badge-primary{background:var(--primary-light);color:var(--primary)}
+.badge-green{background:var(--green-light);color:var(--green)}
+.badge-amber{background:var(--amber-light);color:var(--amber)}
+.badge-red{background:var(--red-light);color:var(--red)}
+.badge-rose{background:var(--rose-light);color:var(--rose)}
+.badge-purple{background:var(--purple-light);color:var(--purple)}
+.badge-muted{background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+
+/* ═══ TAGS / CHIPS ═══════════════════════════════════════════ */
+.tag{display:inline-flex;padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:var(--transition)}
+.tag:hover{border-color:var(--primary);color:var(--primary)}
+.tag.active{background:var(--primary-light);border-color:var(--primary);color:var(--primary)}
+.tag.active.rose{background:var(--rose-light);border-color:var(--rose);color:var(--rose)}
+
+/* ═══ DIVIDER ════════════════════════════════════════════════ */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* ═══ ALERT BANNER ═══════════════════════════════════════════ */
+.alert{padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.alert-amber{background:var(--amber-light);color:var(--amber);border:1px solid rgba(217,119,6,0.2)}
+.alert-green{background:var(--green-light);color:var(--green);border:1px solid rgba(5,150,105,0.2)}
+.alert-red{background:var(--red-light);color:var(--red);border:1px solid rgba(220,38,38,0.2)}
+.alert-blue{background:var(--primary-light);color:var(--primary);border:1px solid var(--primary-mid)}
+
+/* ═══════════════════════════════════════════════════════════
+   LANDING PAGE
+═══════════════════════════════════════════════════════════ */
+#screen-landing{background:linear-gradient(145deg,#0D1117 0%,#111827 50%,#0D1117 100%);flex-direction:column;align-items:center;justify-content:center;padding:32px}
+.landing-orb{position:absolute;border-radius:50%;pointer-events:none}
+.landing-orb-1{top:-80px;right:-80px;width:350px;height:350px;background:radial-gradient(circle,rgba(28,78,216,0.12),transparent)}
+.landing-orb-2{bottom:-60px;left:-60px;width:280px;height:280px;background:radial-gradient(circle,rgba(109,40,217,0.1),transparent)}
+.landing-container{position:relative;width:100%;max-width:600px;text-align:center;animation:slideUp 0.6s cubic-bezier(.16,1,.3,1)}
+.landing-logo-mark{display:inline-flex;width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#1C4ED8,#0EA5E9);align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 16px 40px rgba(28,78,216,0.4)}
+.landing-logo-mark svg{width:36px;height:36px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.landing-title{font-family:var(--font-display);font-size:48px;font-weight:700;color:#fff;letter-spacing:-0.03em;margin-bottom:10px}
+.landing-sub{color:rgba(255,255,255,0.45);font-size:15px;margin-bottom:40px}
+.landing-prompt{color:rgba(255,255,255,0.6);font-size:16px;font-weight:500;margin-bottom:24px}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.role-card{background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.08);border-radius:var(--radius-lg);padding:32px 20px;cursor:pointer;transition:all 0.22s;text-align:left}
+.role-card:hover{transform:translateY(-4px)}
+.role-card.patient:hover,.role-card.patient.selected{background:rgba(28,78,216,0.14);border-color:rgba(28,78,216,0.5)}
+.role-card.doctor:hover,.role-card.doctor.selected{background:rgba(109,40,217,0.14);border-color:rgba(109,40,217,0.5)}
+.role-card-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.role-card.patient .role-card-icon{background:rgba(28,78,216,0.2)}
+.role-card.doctor .role-card-icon{background:rgba(109,40,217,0.2)}
+.role-card-icon svg{width:24px;height:24px;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.role-card.patient .role-card-icon svg{stroke:#60A5FA}
+.role-card.doctor .role-card-icon svg{stroke:#A78BFA}
+.role-card-title{font-family:var(--font-display);font-size:22px;color:#fff;font-weight:600;margin-bottom:6px}
+.role-card-desc{color:rgba(255,255,255,0.4);font-size:13px;margin-bottom:16px;line-height:1.5}
+.role-feature-list{display:flex;flex-direction:column;gap:6px}
+.role-feature-item{font-size:12px;color:rgba(255,255,255,0.35);display:flex;align-items:center;gap:8px}
+.role-feature-item::before{content:'';display:block;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.25);flex-shrink:0}
+.landing-footer{color:rgba(255,255,255,0.2);font-size:12px}
+
+/* ═══════════════════════════════════════════════════════════
+   AUTH PAGE
+═══════════════════════════════════════════════════════════ */
+#screen-auth{flex-direction:row;min-height:100vh}
+.auth-left{width:42%;background:linear-gradient(145deg,#1C4ED8,#1E40AF);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:52px;position:relative;overflow:hidden}
+.auth-left.doctor{background:linear-gradient(145deg,#6D28D9,#5B21B6)}
+.auth-left-deco{position:absolute;border-radius:50%;background:rgba(255,255,255,0.07)}
+.auth-left-deco-1{top:-60px;right:-60px;width:200px;height:200px}
+.auth-left-deco-2{bottom:-40px;left:-40px;width:160px;height:160px}
+.auth-left-logo{display:inline-flex;width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,0.15);align-items:center;justify-content:center;margin-bottom:24px}
+.auth-left-logo svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.auth-left-title{font-family:var(--font-display);font-size:30px;color:#fff;font-weight:700;margin-bottom:10px;text-align:center}
+.auth-left-desc{color:rgba(255,255,255,0.6);font-size:14px;text-align:center;line-height:1.7;margin-bottom:28px}
+.auth-feature-list{width:100%;display:flex;flex-direction:column;gap:10px}
+.auth-feature-item{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.7);font-size:13px}
+.auth-feature-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.45);flex-shrink:0}
+.auth-right{flex:1;display:flex;align-items:center;justify-content:center;padding:48px;overflow-y:auto}
+.auth-form-wrap{width:100%;max-width:420px;animation:slideUp 0.4s ease}
+.auth-back-btn{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;border:none;background:none;margin-bottom:24px;transition:color 0.15s}
+.auth-back-btn:hover{color:var(--text)}
+.auth-role-label{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px}
+.auth-role-label.patient{color:var(--primary)}
+.auth-role-label.doctor{color:var(--purple)}
+.auth-heading{font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--text);margin-bottom:24px;letter-spacing:-0.02em}
+.tab-switcher{display:flex;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:22px;gap:2px}
+.tab-btn{flex:1;padding:9px;border-radius:7px;border:none;background:transparent;color:var(--muted);font-weight:500;font-size:14px;cursor:pointer;transition:var(--transition)}
+.tab-btn.active{background:#fff;color:var(--text);font-weight:700;box-shadow:var(--shadow-sm)}
+.gender-row{display:flex;gap:8px;margin-bottom:14px}
+.gender-opt{flex:1;padding:10px 8px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:#fff;cursor:pointer;text-align:center;font-size:13px;font-weight:600;color:var(--muted);transition:var(--transition)}
+.gender-opt:hover{border-color:var(--primary);color:var(--primary)}
+.gender-opt.active.male{border-color:#1C4ED8;background:#EFF6FF;color:#1C4ED8}
+.gender-opt.active.female{border-color:#BE185D;background:#FDF2F8;color:#BE185D}
+.gender-opt.active.other{border-color:#6D28D9;background:#F5F3FF;color:#6D28D9}
+.age-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.age-opt{padding:9px 6px;border-radius:10px;border:1.5px solid var(--border);background:#fff;cursor:pointer;text-align:center;transition:var(--transition)}
+.age-opt:hover{border-color:var(--primary)}
+.age-opt.active{background:var(--primary-light);border-color:var(--primary)}
+.age-opt-label{font-size:11px;font-weight:700;color:var(--muted);display:block;line-height:1.2}
+.age-opt.active .age-opt-label{color:var(--primary)}
+.error-box{background:var(--red-light);color:var(--red);border:1px solid rgba(220,38,38,0.2);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;font-weight:500;margin-bottom:14px}
+
+/* ═══════════════════════════════════════════════════════════
+   MAIN APP LAYOUT
+═══════════════════════════════════════════════════════════ */
+#screen-app{flex-direction:row}
+/* SIDEBAR */
+.sidebar{width:248px;min-height:100vh;background:var(--sidebar);display:flex;flex-direction:column;padding:22px 14px;box-sizing:border-box;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-logo{display:flex;align-items:center;gap:11px;padding:0 8px;margin-bottom:28px}
+.sidebar-logo-mark{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-logo-mark.patient{background:linear-gradient(135deg,#1C4ED8,#0EA5E9)}
+.sidebar-logo-mark.doctor{background:linear-gradient(135deg,#6D28D9,#7C3AED)}
+.sidebar-logo-mark svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-logo-name{font-family:var(--font-display);font-size:18px;color:#fff;font-weight:600;letter-spacing:-0.01em}
+.sidebar-logo-role{font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:0.1em;text-transform:uppercase;display:block}
+.sidebar-user{margin:0 4px 20px;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,0.06);display:flex;align-items:center;gap:10px}
+.sidebar-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;flex-shrink:0}
+.sidebar-avatar.patient{background:linear-gradient(135deg,#1C4ED8,#0EA5E9)}
+.sidebar-avatar.doctor{background:linear-gradient(135deg,#6D28D9,#A78BFA)}
+.sidebar-user-name{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user-role{font-size:10px;color:rgba(255,255,255,0.35)}
+.sidebar-nav{flex:1;display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px 13px;border-radius:11px;border:none;cursor:pointer;background:transparent;color:rgba(255,255,255,0.4);font-family:var(--font);font-weight:400;font-size:13.5px;text-align:left;transition:var(--transition);border-left:3px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7)}
+.nav-item.active{background:rgba(255,255,255,0.1);color:#fff;font-weight:600;border-left-color:#1C4ED8}
+.nav-item.active.doctor-nav{border-left-color:#7C3AED}
+.nav-item svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sidebar-footer{border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;margin-top:8px}
+.logout-btn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 13px;border-radius:10px;border:none;cursor:pointer;background:transparent;color:rgba(255,255,255,0.28);font-family:var(--font);font-size:13px;transition:var(--transition)}
+.logout-btn:hover{color:rgba(255,255,255,0.55);background:rgba(255,255,255,0.05)}
+.logout-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* MAIN CONTENT */
+.main-content{flex:1;padding:32px 38px;overflow-y:auto;height:100vh}
+.page{display:none}
+.page.active{display:block;animation:slideUp 0.35s ease}
+
+/* ═══════════════════════════════════════════════════════════
+   PAGE HEADER
+═══════════════════════════════════════════════════════════ */
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px}
+.page-title{font-family:var(--font-display);font-size:28px;font-weight:600;color:var(--text);letter-spacing:-0.02em;line-height:1.2}
+.page-subtitle{color:var(--muted);font-size:13px;margin-top:4px}
+
+/* ═══════════════════════════════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════════════════════════════ */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.stat-card{border-radius:var(--radius);padding:20px;cursor:pointer;transition:var(--transition);border:1px solid transparent}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.stat-card.blue{background:var(--primary-light);border-color:rgba(28,78,216,0.15)}
+.stat-card.green{background:var(--green-light);border-color:rgba(5,150,105,0.15)}
+.stat-card.rose{background:var(--rose-light);border-color:rgba(190,24,93,0.15)}
+.stat-card.purple{background:var(--purple-light);border-color:rgba(109,40,217,0.15)}
+.stat-card.teal{background:var(--teal-light);border-color:rgba(15,118,110,0.15)}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.stat-icon svg{width:20px;height:20px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stat-card.blue .stat-icon{background:rgba(28,78,216,0.12)}
+.stat-card.blue .stat-icon svg{stroke:var(--primary)}
+.stat-card.green .stat-icon{background:rgba(5,150,105,0.12)}
+.stat-card.green .stat-icon svg{stroke:var(--green)}
+.stat-card.rose .stat-icon{background:rgba(190,24,93,0.12)}
+.stat-card.rose .stat-icon svg{stroke:var(--rose)}
+.stat-card.purple .stat-icon{background:rgba(109,40,217,0.12)}
+.stat-card.purple .stat-icon svg{stroke:var(--purple)}
+.stat-card.teal .stat-icon{background:rgba(15,118,110,0.12)}
+.stat-card.teal .stat-icon svg{stroke:var(--teal)}
+.stat-value{font-family:var(--font-display);font-size:38px;font-weight:700;line-height:1}
+.stat-card.blue .stat-value{color:var(--primary)}
+.stat-card.green .stat-value{color:var(--green)}
+.stat-card.rose .stat-value{color:var(--rose)}
+.stat-card.purple .stat-value{color:var(--purple)}
+.stat-card.teal .stat-value{color:var(--teal)}
+.stat-label{font-weight:700;font-size:14px;color:var(--text);margin-top:4px}
+.stat-sub{font-size:11px;color:var(--muted)}
+
+/* ═══════════════════════════════════════════════════════════
+   AI INSIGHTS PANEL
+═══════════════════════════════════════════════════════════ */
+.ai-panel{background:linear-gradient(145deg,#0D1117,#111827);border-radius:var(--radius-lg);padding:22px;margin-bottom:20px;border:1px solid rgba(255,255,255,0.06)}
+.ai-panel-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.ai-label{font-size:10px;font-weight:700;color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.07);border-radius:20px;padding:2px 10px;letter-spacing:0.06em;margin-left:auto}
+.ai-panel-title{font-family:var(--font-display);font-size:16px;color:#fff;font-weight:600}
+.ai-icon-box{width:34px;height:34px;border-radius:9px;background:rgba(28,78,216,0.25);display:flex;align-items:center;justify-content:center}
+.ai-icon-box svg{width:17px;height:17px;stroke:#60A5FA;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ai-items{display:grid;gap:10px}
+.ai-item{background:rgba(255,255,255,0.04);border-radius:11px;padding:13px 15px;border-left:3px solid transparent}
+.ai-item-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ai-item-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ai-item-icon svg{width:14px;height:14px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ai-item-title{font-size:13px;font-weight:600;color:#fff}
+.ai-item-conf{margin-left:auto;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,0.06)}
+.ai-item-detail{font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:6px}
+.ai-tips{display:flex;flex-wrap:wrap;gap:4px}
+.ai-tip{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
+
+/* ═══════════════════════════════════════════════════════════
+   SOS BANNER
+═══════════════════════════════════════════════════════════ */
+.sos-banner{background:linear-gradient(135deg,#B91C1C,#DC2626);border-radius:var(--radius);padding:18px 24px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(220,38,38,0.3);margin-bottom:18px;transition:var(--transition);border:none;width:100%;text-align:left}
+.sos-banner:hover{transform:scale(1.01)}
+.sos-banner-title{font-family:var(--font-display);font-size:18px;color:#fff;font-weight:600;margin-bottom:3px}
+.sos-banner-sub{font-size:12px;color:rgba(255,255,255,0.65)}
+.sos-banner-arrow{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sos-banner-arrow svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ═══════════════════════════════════════════════════════════
+   TWO COL PANEL
+═══════════════════════════════════════════════════════════ */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* ═══════════════════════════════════════════════════════════
+   FORM PANEL
+═══════════════════════════════════════════════════════════ */
+.form-panel{border-radius:var(--radius);padding:22px;margin-bottom:18px;background:var(--card);border:1.5px solid var(--border);box-shadow:var(--shadow-sm)}
+.form-panel.primary{border-color:rgba(28,78,216,0.25)}
+.form-panel.rose{border-color:rgba(190,24,93,0.25)}
+.form-panel.purple{border-color:rgba(109,40,217,0.25)}
+.form-panel.red{border-color:rgba(220,38,38,0.25)}
+.form-panel-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:18px}
+
+/* ═══════════════════════════════════════════════════════════
+   LIST ITEMS
+═══════════════════════════════════════════════════════════ */
+.item-list{display:flex;flex-direction:column;gap:10px}
+.item-card{background:var(--card);border-radius:var(--radius);padding:16px 20px;border:1.5px solid var(--border);display:flex;align-items:center;gap:14px;transition:var(--transition)}
+.item-card:hover{box-shadow:var(--shadow-sm)}
+.item-card.done{background:var(--green-light);border-color:rgba(5,150,105,0.2)}
+.item-avatar{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex-shrink:0;color:#fff}
+.item-avatar.blue{background:linear-gradient(135deg,#1C4ED8,#0EA5E9)}
+.item-avatar.purple{background:linear-gradient(135deg,#6D28D9,#7C3AED)}
+.item-avatar.rose{background:linear-gradient(135deg,#BE185D,#EC4899)}
+.item-avatar.green{background:linear-gradient(135deg,#059669,#10B981)}
+.item-avatar.red{background:linear-gradient(135deg,#B91C1C,#DC2626)}
+.item-name{font-weight:700;font-size:14px;color:var(--text)}
+.item-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.item-actions{display:flex;gap:8px;align-items:center;margin-left:auto;flex-shrink:0}
+.icon-btn{width:32px;height:32px;border-radius:8px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);background:var(--bg);color:var(--muted)}
+.icon-btn:hover{background:var(--border);color:var(--text)}
+.icon-btn.danger:hover{background:var(--red-light);color:var(--red)}
+.icon-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.check-btn{width:38px;height:38px;border-radius:50%;border:2px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);flex-shrink:0}
+.check-btn:hover{border-color:var(--green)}
+.check-btn.checked{border-color:var(--green);background:var(--green)}
+.check-btn svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity 0.15s}
+.check-btn.checked svg{opacity:1}
+
+/* Date card for appointments */
+.date-card{width:54px;height:54px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.date-card.blue{background:var(--primary-light)}
+.date-card.purple{background:var(--purple-light)}
+.date-card-month{font-size:10px;font-weight:800;letter-spacing:0.08em}
+.date-card.blue .date-card-month{color:var(--primary)}
+.date-card.purple .date-card-month{color:var(--purple)}
+.date-card-day{font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--text);line-height:1.1}
+
+/* Section label */
+.section-label{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:0.09em;text-transform:uppercase;margin-bottom:10px;margin-top:6px;display:flex;align-items:center;gap:8px}
+.section-label::before{content:'';display:block;width:5px;height:5px;border-radius:50%;background:currentColor}
+
+/* Progress bar */
+.progress-bar-wrap{background:var(--green-light);border-radius:var(--radius-sm);padding:14px 18px;margin-bottom:16px;border:1px solid rgba(5,150,105,0.15)}
+.progress-bar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:600}
+.progress-bar-track{height:7px;background:rgba(255,255,255,0.8);border-radius:10px;overflow:hidden}
+.progress-bar-fill{height:100%;background:var(--green);border-radius:10px;transition:width 0.5s ease}
+
+/* Flow options */
+.flow-opts{display:flex;gap:8px}
+.flow-opt{flex:1;padding:9px;border-radius:10px;border:1.5px solid var(--border);background:#fff;cursor:pointer;text-align:center;font-size:13px;font-weight:600;color:var(--muted);transition:var(--transition)}
+.flow-opt:hover,.flow-opt.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+.flow-opt.active.heavy{border-color:var(--red);background:var(--red-light);color:var(--red)}
+.flow-opt.active.light{border-color:#2563EB;background:#DBEAFE;color:#2563EB}
+.flow-opt.active.medium{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+
+/* ═══════════════════════════════════════════════════════════
+   SOS PAGE
+═══════════════════════════════════════════════════════════ */
+.sos-button-wrap{text-align:center;padding:36px 24px}
+.sos-button{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#EF4444,#B91C1C);border:9px solid #fff;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font-family:var(--font-display);transition:var(--transition);box-shadow:0 8px 32px rgba(220,38,38,0.3)}
+.sos-button:not(:disabled){animation:pulse-ring 2.2s infinite}
+.sos-button:hover{transform:scale(1.04)}
+.sos-button:disabled{cursor:not-allowed}
+.sos-button-label{font-size:20px;font-weight:700;letter-spacing:0.05em}
+.sos-button-sub{font-size:11px;opacity:0.8;font-family:var(--font)}
+.sos-countdown{width:170px;height:170px;border-radius:50%;background:var(--amber);margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 16px var(--amber-light)}
+.sos-countdown-num{font-family:var(--font-display);font-size:64px;font-weight:700;color:#fff;line-height:1}
+.sos-countdown-text{font-size:11px;color:rgba(255,255,255,0.8);font-weight:700;letter-spacing:0.06em}
+.sos-sent{width:170px;height:170px;border-radius:50%;background:var(--green);margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 16px var(--green-light)}
+.sos-sent-icon{width:48px;height:48px;margin-bottom:6px}
+.sos-sent-icon svg{width:48px;height:48px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.sos-sent-label{font-size:14px;color:#fff;font-weight:800}
+.sos-note{color:var(--muted);font-size:12px;margin-top:14px}
+.gps-note{font-size:11px;color:var(--muted);margin-top:8px}
+.gps-link{color:var(--primary);font-weight:600;font-size:11px;text-decoration:none;margin-left:6px}
+.gps-link:hover{text-decoration:underline}
+
+/* Contact row */
+.contact-row{display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border)}
+.contact-initials{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#1C4ED8,#0EA5E9);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:16px;flex-shrink:0}
+.call-btn{background:var(--green-light);color:var(--green);border:none;border-radius:9px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;transition:var(--transition)}
+.call-btn:hover{background:var(--green);color:#fff}
+
+/* ═══════════════════════════════════════════════════════════
+   GENDER SECTION HEADER
+═══════════════════════════════════════════════════════════ */
+.gender-section-title{font-size:12px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;margin-top:18px;padding:6px 14px;border-radius:20px;display:inline-block}
+.gender-section-title.male{background:var(--primary-light);color:var(--primary)}
+.gender-section-title.female{background:var(--rose-light);color:var(--rose)}
+.gender-section-title.other{background:var(--purple-light);color:var(--purple)}
+
+/* ═══════════════════════════════════════════════════════════
+   PERIOD PREDICTION CARD
+═══════════════════════════════════════════════════════════ */
+.prediction-card{background:linear-gradient(135deg,#FFF1F7,#FCE7F3);border-radius:var(--radius);padding:20px 24px;margin-bottom:18px;display:flex;align-items:center;gap:18px;border:1px solid rgba(190,24,93,0.12)}
+.prediction-icon-box{width:52px;height:52px;border-radius:14px;background:rgba(190,24,93,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prediction-icon-box svg{width:26px;height:26px;stroke:var(--rose);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prediction-date{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--rose)}
+.prediction-label{font-weight:700;font-size:14px;color:var(--text);margin-bottom:2px}
+.prediction-sub{font-size:11px;color:var(--muted)}
+.days-badge{text-align:center;background:#fff;border-radius:14px;padding:10px 16px;margin-left:auto;flex-shrink:0}
+.days-badge-num{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--rose);line-height:1}
+.days-badge-label{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:0.06em}
+
+/* GPS Status */
+.gps-status{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:var(--transition);margin-bottom:6px}
+.gps-status.idle{background:var(--primary-light);color:var(--primary)}
+.gps-status.loading{background:var(--amber-light);color:var(--amber)}
+.gps-status.done{background:var(--green-light);color:var(--green)}
+.gps-status.error{background:var(--red-light);color:var(--red)}
+.gps-status svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Empty state */
+.empty-state{text-align:center;padding:56px 24px}
+.empty-state svg{width:52px;height:52px;stroke:var(--border);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin:0 auto 14px}
+.empty-state p{color:var(--muted);font-size:14px}
+
+/* Age tip strip */
+.age-tips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.age-tip-pill{font-size:11px;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:3px 10px}
+
+/* Patient gender breakdown */
+.gender-breakdown{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px}
+.gender-card{border-radius:var(--radius);padding:16px;text-align:center}
+.gender-card.male{background:var(--primary-light);border:1px solid rgba(28,78,216,0.15)}
+.gender-card.female{background:var(--rose-light);border:1px solid rgba(190,24,93,0.15)}
+.gender-card.other{background:var(--purple-light);border:1px solid rgba(109,40,217,0.15)}
+.gender-card-num{font-family:var(--font-display);font-size:30px;font-weight:700}
+.gender-card.male .gender-card-num{color:var(--primary)}
+.gender-card.female .gender-card-num{color:var(--rose)}
+.gender-card.other .gender-card-num{color:var(--purple)}
+.gender-card-label{font-size:12px;color:var(--muted);font-weight:600;text-transform:capitalize;margin-top:2px}
+
+/* ═══════════════════════════════════════════════════════════
+   SPINNER
+═══════════════════════════════════════════════════════════ */
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:inline-block}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══ SCREEN: LANDING ══════════════════════════════════ -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-orb landing-orb-1"></div>
+  <div class="landing-orb landing-orb-2"></div>
+  <div class="landing-container">
+    <div class="landing-logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    </div>
+    <h1 class="landing-title">PranaSetu</h1>
+    <p class="landing-sub">Your bridge to better health</p>
+    <p class="landing-prompt">Select your role to continue</p>
+    <div class="role-grid">
+      <div class="role-card patient" onclick="selectRole('patient')">
+        <div class="role-card-icon">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="role-card-title">Patient</div>
+        <p class="role-card-desc">Track your health, medications and wellness data</p>
+        <div class="role-feature-list">
+          <div class="role-feature-item">Medicine tracker with reminders</div>
+          <div class="role-feature-item">Period and cycle tracking</div>
+          <div class="role-feature-item">GPS-enabled SOS alerts</div>
+          <div class="role-feature-item">AI health predictions</div>
+        </div>
+      </div>
+      <div class="role-card doctor" onclick="selectRole('doctor')">
+        <div class="role-card-icon">
+          <svg viewBox="0 0 24 24"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/></svg>
+        </div>
+        <div class="role-card-title">Doctor</div>
+        <p class="role-card-desc">Manage patients, appointments and prescriptions</p>
+        <div class="role-feature-list">
+          <div class="role-feature-item">Patient records management</div>
+          <div class="role-feature-item">Digital prescriptions</div>
+          <div class="role-feature-item">GPS appointment booking</div>
+          <div class="role-feature-item">Weekly schedule planner</div>
+        </div>
+      </div>
+    </div>
+    <p class="landing-footer">Secure &middot; Private &middot; Free to use</p>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: AUTH ═════════════════════════════════════ -->
+<div id="screen-auth" class="screen">
+  <div class="auth-left" id="auth-left-panel">
+    <div class="auth-left-deco auth-left-deco-1"></div>
+    <div class="auth-left-deco auth-left-deco-2"></div>
+    <div class="auth-left-logo">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    </div>
+    <h2 class="auth-left-title" id="auth-left-title">Patient Portal</h2>
+    <p class="auth-left-desc" id="auth-left-desc">Track your health, medicines and cycles with AI-powered insights.</p>
+    <div class="auth-feature-list" id="auth-feature-list"></div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <button class="auth-back-btn" onclick="goToLanding()">
+        <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        Back
+      </button>
+      <div class="auth-role-label" id="auth-role-label">Patient Account</div>
+      <h2 class="auth-heading" id="auth-heading">Welcome back</h2>
+      <div class="tab-switcher">
+        <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+      </div>
+      <div id="signup-fields">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="auth-name" placeholder="e.g. Priya Sharma"/>
+        </div>
+        <div id="gender-section">
+          <div class="field">
+            <label>Gender</label>
+            <div class="gender-row">
+              <div class="gender-opt male active" data-g="male" onclick="selectGender(this)">Male</div>
+              <div class="gender-opt female" data-g="female" onclick="selectGender(this)">Female</div>
+              <div class="gender-opt other" data-g="other" onclick="selectGender(this)">Other</div>
+            </div>
+          </div>
+        </div>
+        <div id="age-section">
+          <div class="field">
+            <label>Age Group</label>
+            <div class="age-grid" id="age-grid"></div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" id="auth-email" placeholder="you@example.com"/>
+      </div>
+      <div class="field has-right">
+        <label>Password</label>
+        <div class="field-right">
+          <input type="password" id="auth-pw" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"/>
+          <button class="eye-btn" onclick="togglePw()">Show</button>
+        </div>
+      </div>
+      <div class="error-box hidden" id="auth-error"></div>
+      <button class="btn btn-primary btn-lg btn-full" id="auth-submit-btn" onclick="submitAuth()">Sign In</button>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:14px">Demo: sign up with any email &amp; password</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: APP ══════════════════════════════════════ -->
+<div id="screen-app" class="screen">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark patient" id="sidebar-logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <div>
+        <span style="font-family:var(--font-display);font-size:18px;color:#fff;font-weight:600;letter-spacing:-0.01em">PranaSetu</span>
+        <span class="sidebar-logo-role" id="sidebar-role-label">Patient Portal</span>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-avatar patient" id="sidebar-avatar"></div>
+      <div>
+        <div class="sidebar-user-name" id="sidebar-name"></div>
+        <div class="sidebar-user-role" id="sidebar-user-role"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+  <main class="main-content" id="main-content"></main>
+</div>
+
+</div><!-- #app -->
+
+<script>
+const API_URL = 'http://localhost:5001/api';
+
+async function backendRequest(path, options = {}) {
+  const response = await fetch(`${API_URL}${path}`, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || 'Backend request failed');
+  }
+  return data;
+}
+
+async function registerBackendUser(email, password, fullName, role, gender, ageGroup) {
+  return backendRequest('/users/register', {
+    method: 'POST',
+    body: JSON.stringify({ email, password, fullName, role, gender, ageGroup })
+  });
+}
+
+async function loginBackendUser(email, password, role) {
+  return backendRequest('/users/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password, role })
+  });
+}
+
+async function logHealthDataBackend(userId, heartRate, bloodPressure, oxygenLevel, temperature) {
+  return backendRequest('/health/log', {
+    method: 'POST',
+    body: JSON.stringify({ userId, heartRate, bloodPressure, oxygenLevel, temperature })
+  });
+}
+
+async function fetchHealthHistoryBackend(userId) {
+  return backendRequest(`/health/history/${userId}`);
+}
+
+function ensureLocalUserFromBackend(user) {
+  const local = db.getUser(user.email);
+  if (!local) {
+    db.saveUser(user.email, {
+      id: user.id,
+      name: user.fullName,
+      email: user.email,
+      pw: '',
+      role: user.role,
+      gender: user.gender || 'male',
+      ageGroup: user.ageGroup || 'adult',
+      data: {
+        medicines: [],
+        periods: [],
+        appointments: [],
+        patients: [],
+        prescriptions: [],
+        schedules: [],
+        docAppointments: []
+      }
+    });
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STORAGE
+═══════════════════════════════════════════════════════════ */
+const STORE='pranasetu_v4';
+const db={
+  load:()=>{try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch{return{}}},
+  save:d=>localStorage.setItem(STORE,JSON.stringify(d)),
+  getUser:email=>db.load().users?.[email],
+  saveUser:(email,data)=>{const s=db.load();s.users={...(s.users||{}),[email]:data};db.save(s)},
+  updateData:(email,key,val)=>{const s=db.load();if(s.users?.[email]){s.users[email].data[key]=val;db.save(s)}},
+};
+
+/* ═══════════════════════════════════════════════════════════
+   APP STATE
+═══════════════════════════════════════════════════════════ */
+let state={
+  screen:'landing',role:null,user:null,activePage:'home',authMode:'login',
+  gender:'male',ageGroup:'adult',
+  medicines:[],periods:[],appointments:[],
+  patients:[],docAppointments:[],prescriptions:[],schedules:[],
+  notifGranted:false,notifRef:{},
+  sosState:'idle',sosCount:5,sosInterval:null,sosLoc:null,
+  gpsStatus:{},
+};
+
+const AGE_GROUPS={
+  child:{label:'Child (0–12)',tips:['Growth tracking','Vaccination reminders','Pediatric care']},
+  teen:{label:'Teenager (13–19)',tips:['Mental health','Hormonal changes','Exam stress']},
+  adult:{label:'Adult (20–45)',tips:['Work-life balance','Fitness','Nutrition']},
+  senior:{label:'Senior (46–60)',tips:['Blood pressure','Diabetes watch','Joint care']},
+  elderly:{label:'Elderly (60+)',tips:['Fall prevention','Memory care','Medication management']},
+  menopause:{label:'Menopause',tips:['Hormone balance','Bone density','Mood support']},
+};
+
+/* ═══════════════════════════════════════════════════════════
+   NOTIFICATIONS
+═══════════════════════════════════════════════════════════ */
+async function requestNotif(){
+  if(!('Notification' in window))return false;
+  if(Notification.permission==='granted'){state.notifGranted=true;return true}
+  const r=await Notification.requestPermission();
+  state.notifGranted=r==='granted';return state.notifGranted;
+}
+function sendNotif(title,body){
+  if(Notification.permission==='granted')
+    new Notification('PranaSetu — '+title,{body,icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="%231C4ED8"/></svg>'});
+}
+function checkMedReminders(){
+  const today=new Date().toDateString();
+  state.medicines.forEach(m=>{
+    if(m.taken?.[today])return;
+    (m.times||[]).forEach(t=>{
+      const key=`${m.id}_${t}_${today}`;
+      if(timeMatches(t)&&!state.notifRef[key]){
+        sendNotif('Medicine Reminder',`Time to take ${m.name}${m.dosage?' ('+m.dosage+')':''}`);
+        state.notifRef[key]=true;
+      }
+    });
+  });
+}
+function timeMatches(t){
+  try{
+    const now=new Date();const[tp,mod]=t.trim().toUpperCase().split(' ');
+    let[h,m]=tp.split(':').map(Number);
+    if(mod==='PM'&&h!==12)h+=12;if(mod==='AM'&&h===12)h=0;
+    return now.getHours()===h&&now.getMinutes()===m;
+  }catch{return false}
+}
+setInterval(checkMedReminders,60000);
+
+/* ═══════════════════════════════════════════════════════════
+   GPS
+═══════════════════════════════════════════════════════════ */
+function getLocation(key,cb){
+  const el=document.getElementById('gps-btn-'+key);
+  if(el){el.className='gps-status loading';el.innerHTML=svgIcon('map-pin')+' Locating…'}
+  if(!navigator.geolocation){
+    if(el){el.className='gps-status error';el.innerHTML=svgIcon('x-circle')+' GPS not supported'}
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    p=>{
+      const loc={lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy};
+      state.gpsStatus[key]=loc;
+      if(el){el.className='gps-status done';el.innerHTML=svgIcon('check-circle')+' Location captured'}
+      const note=document.getElementById('gps-note-'+key);
+      if(note){note.innerHTML=`Lat: ${loc.lat.toFixed(5)}, Lng: ${loc.lng.toFixed(5)} &nbsp;<a href="https://maps.google.com/?q=${loc.lat},${loc.lng}" target="_blank" class="gps-link">View on map</a>`}
+      if(cb)cb(loc);
+    },
+    ()=>{
+      if(el){el.className='gps-status error';el.innerHTML=svgIcon('x-circle')+' Access denied'}
+    },
+    {timeout:10000}
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SVG ICONS
+═══════════════════════════════════════════════════════════ */
+const ICONS={
+  home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  pill:'<path d="M10.5 3.5a4 4 0 0 1 4 4L7 15a4 4 0 0 1-4-4 6.5 6.5 0 0 1 7.5-7.5z"/><path d="M21 12.5a4 4 0 0 1-4 4l-7.5-7.5a6.5 6.5 0 0 1 7.5-7.5 4 4 0 0 1 4 4v7z"/>',
+  flower:'<circle cx="12" cy="12" r="3"/><path d="M12 2a2 2 0 0 1 2 2c0 1.5-1 2.5-2 3-1-.5-2-1.5-2-3a2 2 0 0 1 2-2z"/><path d="M18 6a2 2 0 0 1 0 4c-1.5 0-2.5-1-3-2 .5-1 1.5-2 3-2z"/><path d="M20 12a2 2 0 0 1-2 2c-1.5 0-2.5-1-3-2 .5-1 1.5-2 3-2a2 2 0 0 1 2 2z"/><path d="M18 18a2 2 0 0 1-4 0c0-1.5 1-2.5 2-3 1 .5 2 1.5 2 3z"/><path d="M12 22a2 2 0 0 1-2-2c0-1.5 1-2.5 2-3 1 .5 2 1.5 2 3a2 2 0 0 1-2 2z"/><path d="M6 18a2 2 0 0 1 0-4c1.5 0 2.5 1 3 2-.5 1-1.5 2-3 2z"/><path d="M4 12a2 2 0 0 1 2-2c1.5 0 2.5 1 3 2-.5 1-1.5 2-3 2a2 2 0 0 1-2-2z"/><path d="M6 6a2 2 0 0 1 4 0c0 1.5-1 2.5-2 3-1-.5-2-1.5-2-3z"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  clipboard:'<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1" ry="1"/>',
+  schedule:'<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+  'check':'<polyline points="20 6 9 17 4 12"/>',
+  trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>',
+  x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  'x-circle':'<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',
+  'check-circle':'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+  arrow:'<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+  'map-pin':'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  brain:'<path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2z"/>',
+  activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+};
+function svgIcon(name,cls=''){
+  return `<svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" class="${cls}">${ICONS[name]||''}</svg>`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════════ */
+const PATIENT_NAV=[
+  {id:'home',label:'Overview',icon:'home'},
+  {id:'medicine',label:'Medicines',icon:'pill'},
+  {id:'period',label:'Period Tracker',icon:'flower'},
+  {id:'appointment',label:'Appointments',icon:'calendar'},
+  {id:'sos',label:'SOS Alarm',icon:'shield'},
+];
+const DOCTOR_NAV=[
+  {id:'home',label:'Overview',icon:'home'},
+  {id:'patients',label:'My Patients',icon:'users'},
+  {id:'doc-appointments',label:'Appointments',icon:'calendar'},
+  {id:'prescriptions',label:'Prescriptions',icon:'clipboard'},
+  {id:'schedule',label:'My Schedule',icon:'schedule'},
+];
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  state.screen=id;
+}
+
+function selectRole(role){
+  state.role=role;
+  setupAuthPage(role);
+  showScreen('auth');
+}
+
+function goToLanding(){showScreen('landing')}
+
+function setupAuthPage(role){
+  const isDoc=role==='doctor';
+  const left=document.getElementById('auth-left-panel');
+  left.className='auth-left'+(isDoc?' doctor':'');
+  document.getElementById('auth-left-title').textContent=isDoc?'Doctor Portal':'Patient Portal';
+  document.getElementById('auth-left-desc').textContent=isDoc
+    ?'Manage patients, appointments and prescriptions efficiently.'
+    :'Track your health, medicines and cycles with AI-powered insights.';
+  const features=isDoc
+    ?['Patient records management','Digital prescriptions','GPS appointment booking','Weekly schedule planner']
+    :['Smart medicine reminders','Period tracking and AI predictions','GPS-enabled SOS alerts','Personalized health insights'];
+  document.getElementById('auth-feature-list').innerHTML=features.map(f=>`<div class="auth-feature-item"><div class="auth-feature-dot"></div>${f}</div>`).join('');
+  document.getElementById('auth-role-label').textContent=(isDoc?'Doctor':'Patient')+' Account';
+  document.getElementById('auth-role-label').className='auth-role-label '+(isDoc?'doctor':'patient');
+  // Hide age/gender for doctor
+  document.getElementById('gender-section').style.display=isDoc?'none':'block';
+  document.getElementById('age-section').style.display=isDoc?'none':'block';
+  // Build age grid
+  const grid=document.getElementById('age-grid');
+  grid.innerHTML=Object.entries(AGE_GROUPS).map(([k,v])=>`<div class="age-opt${k===state.ageGroup?' active':''}" data-age="${k}" onclick="selectAge(this)">${v.label}</div>`).join('');
+  switchTab('login');
+}
+
+function switchTab(mode){
+  state.authMode=mode;
+  document.getElementById('tab-login').className='tab-btn'+(mode==='login'?' active':'');
+  document.getElementById('tab-signup').className='tab-btn'+(mode==='signup'?' active':'');
+  document.getElementById('signup-fields').style.display=mode==='signup'?'block':'none';
+  document.getElementById('auth-heading').textContent=mode==='login'?'Welcome back':'Create your account';
+  document.getElementById('auth-submit-btn').textContent=mode==='login'?'Sign In':'Create Account';
+  clearAuthError();
+}
+
+function selectGender(el){
+  document.querySelectorAll('.gender-opt').forEach(e=>{e.classList.remove('active')});
+  el.classList.add('active');
+  state.gender=el.dataset.g;
+}
+function selectAge(el){
+  document.querySelectorAll('.age-opt').forEach(e=>{e.classList.remove('active')});
+  el.classList.add('active');
+  state.ageGroup=el.dataset.age;
+}
+function togglePw(){
+  const inp=document.getElementById('auth-pw');
+  const btn=inp.nextElementSibling;
+  if(inp.type==='password'){inp.type='text';btn.textContent='Hide'}
+  else{inp.type='password';btn.textContent='Show'}
+}
+function showAuthError(msg){
+  const el=document.getElementById('auth-error');
+  el.textContent=msg;el.classList.remove('hidden');
+}
+function clearAuthError(){document.getElementById('auth-error').classList.add('hidden')}
+
+async function submitAuth(){
+  clearAuthError();
+  const email=document.getElementById('auth-email').value.trim();
+  const pw=document.getElementById('auth-pw').value;
+  const btn=document.getElementById('auth-submit-btn');
+  if(!email||!pw){showAuthError('Please fill all fields.');return}
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span>';
+
+  try{
+    if(state.authMode==='signup'){
+      const name=document.getElementById('auth-name').value.trim();
+      if(!name){throw new Error('Please enter your name.');}
+      const result=await registerBackendUser(email,pw,name,state.role,state.gender,state.ageGroup);
+      const user=result.user;
+      ensureLocalUserFromBackend(user);
+      loginUser({id:user.id,name:user.fullName,email:user.email,role:user.role,gender:user.gender,ageGroup:user.ageGroup});
+    } else {
+      const result=await loginBackendUser(email,pw,state.role);
+      const user=result.user;
+      ensureLocalUserFromBackend(user);
+      loginUser({id:user.id,name:user.fullName,email:user.email,role:user.role,gender:user.gender,ageGroup:user.ageGroup});
+    }
+  } catch(error){
+    showAuthError(error.message);
+  } finally {
+    btn.disabled=false;
+    btn.textContent=state.authMode==='login'?'Sign In':'Create Account';
+  }
+}
+
+function loginUser(u){
+  state.user=u;
+  const local=db.getUser(u.email);
+  if(!local){
+    db.saveUser(u.email,{id:u.id,name:u.name||u.fullName,email:u.email,pw:'',role:u.role,gender:u.gender,ageGroup:u.ageGroup,data:{medicines:[],periods:[],appointments:[],patients:[],prescriptions:[],schedules:[],docAppointments:[]}});
+  }
+  const ud=db.getUser(u.email)?.data||{};
+  state.medicines=ud.medicines||[];state.periods=ud.periods||[];state.appointments=ud.appointments||[];
+  state.patients=ud.patients||[];state.docAppointments=ud.docAppointments||[];
+  state.prescriptions=ud.prescriptions||[];state.schedules=ud.schedules||[];
+  buildAppShell();showScreen('app');state.activePage='home';navigateTo('home');
+  requestNotif();
+}
+
+async function loadBackendHealthHistory(){
+  if(!state.user){alert('Please sign in first');return}
+  try{
+    const result=await fetchHealthHistoryBackend(state.user.id);
+    alert('Backend history loaded. Open console for details.');
+    console.log('Backend health history:', result.history);
+  } catch(error){
+    alert('Error loading health history: '+error.message);
+  }
+}
+
+async function sendSampleHealthData(){
+  if(!state.user){alert('Please sign in first');return}
+  try{
+    const sample={heartRate:72,bloodPressure:'120/80',oxygenLevel:98,temperature:37.1};
+    const result=await logHealthDataBackend(state.user.id,sample.heartRate,sample.bloodPressure,sample.oxygenLevel,sample.temperature);
+    alert('Health data sent to backend. Open console for details.');
+    console.log('Backend log response:', result);
+  } catch(error){
+    alert('Error sending health data: '+error.message);
+  }
+}
+
+function logout(){
+  state.user=null;state.role=null;state.gender='male';state.ageGroup='adult';
+  showScreen('landing');
+}
+
+function saveData(key){
+  if(state.user)db.updateData(state.user.email,key,state[key]);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════════════════════ */
+function buildAppShell(){
+  const u=state.user;const isDoc=u.role==='doctor';
+  // Logo mark
+  document.getElementById('sidebar-logo-mark').className='sidebar-logo-mark '+(isDoc?'doctor':'patient');
+  document.getElementById('sidebar-role-label').textContent=isDoc?'Doctor Portal':'Patient Portal';
+  // Avatar
+  const av=document.getElementById('sidebar-avatar');
+  av.className='sidebar-avatar '+(isDoc?'doctor':'patient');
+  av.textContent=u.name?.[0]?.toUpperCase()||'U';
+  document.getElementById('sidebar-name').textContent=u.name;
+  document.getElementById('sidebar-user-role').textContent=isDoc?'Doctor':(u.gender||'')+(u.ageGroup?' · '+(u.ageGroup.charAt(0).toUpperCase()+u.ageGroup.slice(1)):'');
+  // Nav
+  const nav=isDoc?DOCTOR_NAV:PATIENT_NAV;
+  document.getElementById('sidebar-nav').innerHTML=nav.map(n=>`
+    <button class="nav-item ${isDoc?'doctor-nav':''}" id="nav-${n.id}" onclick="navigateTo('${n.id}')">
+      ${svgIcon(n.icon)} ${n.label}
+    </button>`).join('');
+}
+
+function navigateTo(id){
+  state.activePage=id;
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  const nb=document.getElementById('nav-'+id);if(nb)nb.classList.add('active');
+  const isDoc=state.user?.role==='doctor';
+  const pages={
+    home:isDoc?renderDoctorHome:renderPatientHome,
+    medicine:renderMedicines,period:renderPeriod,appointment:renderPatientAppointments,sos:renderSOS,
+    patients:renderPatients,'doc-appointments':renderDocAppointments,prescriptions:renderPrescriptions,schedule:renderSchedule,
+  };
+  const fn=pages[id];
+  if(fn){document.getElementById('main-content').innerHTML=fn();attachPageEvents(id)}
+}
+
+/* ═══════════════════════════════════════════════════════════
+   AI PREDICTIONS
+═══════════════════════════════════════════════════════════ */
+function genPredictions(){
+  const u=state.user;const preds=[];const today=new Date();
+  // Period
+  if(state.periods.length>=2&&u.gender==='female'){
+    const sorted=[...state.periods].sort((a,b)=>new Date(b.startDate)-new Date(a.startDate));
+    const gaps=[];for(let i=0;i<sorted.length-1;i++)gaps.push((new Date(sorted[i].startDate)-new Date(sorted[i+1].startDate))/86400000);
+    const avg=Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length);
+    const next=new Date(sorted[0].startDate);next.setDate(next.getDate()+avg);
+    const days=Math.ceil((next-today)/86400000);
+    const syms={};state.periods.forEach(p=>p.symptoms?.forEach(s=>{syms[s]=(syms[s]||0)+1}));
+    const top=Object.entries(syms).sort((a,b)=>b[1]-a[1]).slice(0,3).map(s=>s[0]);
+    preds.push({icon:'activity',title:'Period Prediction',detail:`Expected ${days>0?`in ${days} days`:'soon'} · Avg cycle: ${avg} days`,tips:top.length?[`Prepare for: ${top.join(', ')}`]:[],color:'#BE185D',conf:Math.min(95,70+state.periods.length*5)});
+  }
+  // Medicines
+  if(state.medicines.length>0){
+    const tk=state.medicines.filter(m=>m.taken?.[today.toDateString()]).length;
+    const pct=Math.round((tk/state.medicines.length)*100);
+    preds.push({icon:'pill',title:'Medicine Adherence',detail:`${pct}% today — ${tk}/${state.medicines.length} taken`,tips:pct<80?['Set reminders for missed doses']:['Great adherence! Keep it up'],color:pct>=80?'#059669':'#D97706',conf:100});
+  }
+  // Age specific
+  if(u.ageGroup==='senior'||u.ageGroup==='elderly')
+    preds.push({icon:'activity',title:'Senior Health Watch',detail:'Regular BP and sugar checks recommended',tips:['Monitor blood pressure weekly','Stay hydrated — 8 glasses per day'],color:'#D97706',conf:85});
+  if(u.ageGroup==='menopause')
+    preds.push({icon:'activity',title:'Menopause Support',detail:'Hormone fluctuations may affect mood and sleep',tips:['Track symptoms regularly','Calcium and Vitamin D supplements'],color:'#BE185D',conf:80});
+  if(u.ageGroup==='teen'&&u.gender==='female')
+    preds.push({icon:'activity',title:'Teen Health Tip',detail:'Hormonal changes are normal — track your cycle',tips:['Iron-rich diet helps with periods','Sleep 8–10 hours for growth'],color:'#6D28D9',conf:75});
+  // Upcoming appts
+  const up=state.appointments.filter(a=>{const d=new Date(a.date);return(d-today)/86400000>=0&&(d-today)/86400000<=3});
+  if(up.length>0)preds.push({icon:'calendar',title:'Upcoming Appointment',detail:`${up.length} appointment(s) in next 3 days`,tips:['Prepare reports and list symptoms'],color:'#0F766E',conf:100});
+  if(preds.length<2)preds.push({icon:'brain',title:'AI Wellness Insight',detail:'Log more health data for personalized predictions',tips:['Add medicines with reminder times','Log your period dates'],color:'#1C4ED8',conf:60});
+  return preds;
+}
+
+function renderAIPanel(){
+  const preds=genPredictions();
+  return `<div class="ai-panel">
+    <div class="ai-panel-header">
+      <div class="ai-icon-box">${svgIcon('brain')}</div>
+      <div class="ai-panel-title">AI Health Insights</div>
+      <div class="ai-label">POWERED BY AI</div>
+    </div>
+    <div class="ai-items">
+      ${preds.map(p=>`
+        <div class="ai-item" style="border-left-color:${p.color}">
+          <div class="ai-item-head">
+            <div class="ai-item-icon" style="background:${p.color}18">${svgIcon(p.icon,'')}</div>
+            <span class="ai-item-title">${p.title}</span>
+            <span class="ai-item-conf" style="color:${p.color}">${p.conf}% confidence</span>
+          </div>
+          <div class="ai-item-detail">${p.detail}</div>
+          ${p.tips?.length?`<div class="ai-tips">${p.tips.map(t=>`<span class="ai-tip" style="background:${p.color}18;color:${p.color}">${t}</span>`).join('')}</div>`:''}
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PAGE RENDERS
+═══════════════════════════════════════════════════════════ */
+
+/* ── PATIENT HOME ── */
+function renderPatientHome(){
+  const u=state.user;const ag=AGE_GROUPS[u.ageGroup];const today=new Date().toDateString();
+  const hour=new Date().getHours();
+  const greet=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  const pending=state.medicines.filter(m=>!m.taken?.[today]);
+  const upcoming=state.appointments.filter(a=>new Date(a.date)>=new Date()).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  let nextPeriod='—';let daysAway='—';
+  if(state.periods.length>0){
+    const last=[...state.periods].sort((a,b)=>new Date(b.startDate)-new Date(a.startDate))[0];
+    const n=new Date(last.startDate);n.setDate(n.getDate()+28);
+    nextPeriod=n.toLocaleDateString('en-IN',{month:'short',day:'numeric'});
+    daysAway=Math.max(0,Math.ceil((n-new Date())/86400000));
+  }
+  return `<div class="fade-in">
+    <div style="margin-bottom:24px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <h1 style="font-family:var(--font-display);font-size:28px;font-weight:600;letter-spacing:-0.02em;color:var(--text)">${greet}, <em style="font-style:italic;color:var(--primary)">${u.name?.split(' ')[0]}</em></h1>
+          <p style="color:var(--muted);font-size:13px;margin-top:4px">${new Date().toLocaleDateString('en-IN',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</p>
+        </div>
+        ${ag?`<div style="background:var(--primary-light);border-radius:10px;padding:6px 14px;font-size:12px;font-weight:700;color:var(--primary);border:1px solid var(--primary-mid)">${ag.label}</div>`:''}
+      </div>
+      ${ag?`<div class="age-tips">${ag.tips.map(t=>`<span class="age-tip-pill">${t}</span>`).join('')}</div>`:''}
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card blue card-hover" onclick="navigateTo('medicine')">
+        <div class="stat-icon">${svgIcon('pill')}</div>
+        <div class="stat-value">${state.medicines.length}</div>
+        <div class="stat-label">Medicines</div>
+        <div class="stat-sub">${pending.length} pending today</div>
+      </div>
+      <div class="stat-card green card-hover" onclick="navigateTo('appointment')">
+        <div class="stat-icon">${svgIcon('calendar')}</div>
+        <div class="stat-value">${state.appointments.length}</div>
+        <div class="stat-label">Appointments</div>
+        <div class="stat-sub">${upcoming.length} upcoming</div>
+      </div>
+      <div class="stat-card rose card-hover" onclick="navigateTo('period')">
+        <div class="stat-icon">${svgIcon('flower')}</div>
+        <div class="stat-value">${state.periods.length}</div>
+        <div class="stat-label">Cycles Logged</div>
+        <div class="stat-sub">Next: ${nextPeriod}</div>
+      </div>
+    </div>
+    ${renderAIPanel()}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+      <button class="btn btn-secondary btn-sm" onclick="loadBackendHealthHistory()">View Health History</button>
+      <button class="btn btn-ghost btn-sm" onclick="sendSampleHealthData()">Send Sample Health Data</button>
+    </div>
+    <button class="sos-banner" onclick="navigateTo('sos')">
+      <div>
+        <div class="sos-banner-title">Emergency SOS System</div>
+        <div class="sos-banner-sub">GPS-enabled &middot; Instant alerts &middot; Emergency contacts</div>
+      </div>
+      <div class="sos-banner-arrow">${svgIcon('arrow')}</div>
+    </button>
+    <div class="two-col">
+      <div class="card">
+        <div style="font-weight:700;font-size:14px;margin-bottom:12px;color:var(--text)">Today's Medicines</div>
+        ${state.medicines.length===0?`<p style="color:var(--muted);font-size:13px">None added. <button onclick="navigateTo('medicine')" style="color:var(--primary);font-weight:700;border:none;background:none;cursor:pointer;font-size:13px">Add one</button></p>`
+        :state.medicines.slice(0,4).map(m=>{const tk=!!m.taken?.[today];return`
+          <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+            <div style="width:7px;height:7px;border-radius:50%;background:${tk?'var(--green)':'var(--amber)'};flex-shrink:0"></div>
+            <span style="flex:1;font-size:13px;font-weight:600;opacity:${tk?0.5:1};text-decoration:${tk?'line-through':'none'}">${m.name}</span>
+            <span class="badge ${tk?'badge-green':'badge-amber'}">${tk?'Taken':m.dosage||'—'}</span>
+          </div>`}).join('')}
+      </div>
+      <div class="card">
+        <div style="font-weight:700;font-size:14px;margin-bottom:12px;color:var(--text)">Next Appointment</div>
+        ${upcoming.length===0?`<p style="color:var(--muted);font-size:13px">None scheduled. <button onclick="navigateTo('appointment')" style="color:var(--primary);font-weight:700;border:none;background:none;cursor:pointer;font-size:13px">Book one</button></p>`:`
+          <div style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--primary)">${new Date(upcoming[0].date).toLocaleDateString('en-IN',{weekday:'short',month:'short',day:'numeric'})}</div>
+          <div style="font-weight:700;font-size:13px;margin-top:6px">Dr. ${upcoming[0].doctor}</div>
+          ${upcoming[0].specialty?`<div style="color:var(--muted);font-size:12px">${upcoming[0].specialty}</div>`:''}
+          ${upcoming[0].time?`<div style="color:var(--muted);font-size:12px">${upcoming[0].time}</div>`:''}`}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── MEDICINES ── */
+function renderMedicines(){
+  const today=new Date().toDateString();
+  const taken=state.medicines.filter(m=>m.taken?.[today]).length;
+  const notifEnabled=Notification.permission==='granted';
+  return `<div class="fade-in">
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">Medicine Tracker</h2>
+        <p class="page-subtitle">Daily medications and smart reminders</p>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="toggleForm('med-form')">Add Medicine</button>
+    </div>
+    ${!notifEnabled?`<div class="alert alert-amber"><span>Enable browser notifications to receive medicine reminders</span><button class="btn btn-primary btn-sm" onclick="enableNotif()">Enable Now</button></div>`:''}
+    ${notifEnabled?`<div class="alert alert-green">Reminders active — you will receive a notification at each medicine time</div>`:''}
+    ${state.medicines.length>0?`<div class="progress-bar-wrap">
+      <div class="progress-bar-head"><span>Today's Progress</span><span style="color:var(--green)">${taken} / ${state.medicines.length} taken</span></div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${state.medicines.length?(taken/state.medicines.length*100):0}%"></div></div>
+    </div>`:''}
+    <div class="form-panel primary hidden" id="med-form">
+      <div class="form-panel-title">New Medicine</div>
+      <div class="grid-2"><div class="field"><label>Medicine Name *</label><input type="text" id="med-name" placeholder="e.g. Vitamin D3"/></div><div class="field"><label>Dosage</label><input type="text" id="med-dosage" placeholder="e.g. 500mg"/></div></div>
+      <div class="field"><label>Reminder Times (comma separated)</label><input type="text" id="med-times" placeholder="e.g. 8:00 AM, 9:00 PM"/></div>
+      <div class="field"><label>Notes</label><input type="text" id="med-notes" placeholder="Take after meals..."/></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-green btn-sm" onclick="addMedicine()">Save Medicine</button><button class="btn btn-ghost btn-sm" onclick="toggleForm('med-form')">Cancel</button></div>
+    </div>
+    ${state.medicines.length===0?`<div class="empty-state">${svgIcon('pill')}<p>No medicines added yet</p></div>`:`<div class="item-list">${state.medicines.map(m=>{const tk=!!m.taken?.[today];return`
+      <div class="item-card${tk?' done':''}">
+        <button class="check-btn${tk?' checked':''}" onclick="toggleMed('${m.id}')">
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+        <div style="flex:1">
+          <div class="item-name" style="${tk?'text-decoration:line-through;opacity:0.5':''}">${m.name}</div>
+          <div class="item-meta">${[m.dosage,m.times?.join(', '),m.notes].filter(Boolean).join(' · ')}</div>
+        </div>
+        <span class="badge ${tk?'badge-green':'badge-amber'}">${tk?'Taken':'Pending'}</span>
+        <button class="icon-btn danger" onclick="deleteMedicine('${m.id}')">${svgIcon('trash')}</button>
+      </div>`}).join('')}</div>`}
+  </div>`;
+}
+
+/* ── PERIOD ── */
+function renderPeriod(){
+  const u=state.user;
+  const SYMS=u.ageGroup==='menopause'?['Hot flashes','Night sweats','Mood swings','Insomnia','Joint pain','Brain fog','Cramps','Headache']
+    :u.ageGroup==='teen'?['Cramps','Headache','Bloating','Fatigue','Mood swings','Back pain','Nausea','Anxiety']
+    :['Cramps','Headache','Bloating','Fatigue','Mood swings','Back pain','Nausea','Insomnia'];
+  let next=null,daysAway=null,avgCycle=28;
+  if(state.periods.length>=2){
+    const sorted=[...state.periods].sort((a,b)=>new Date(b.startDate)-new Date(a.startDate));
+    const gaps=[];for(let i=0;i<sorted.length-1;i++)gaps.push((new Date(sorted[i].startDate)-new Date(sorted[i+1].startDate))/86400000);
+    avgCycle=Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length);
+    next=new Date(sorted[0].startDate);next.setDate(next.getDate()+avgCycle);
+    daysAway=Math.max(0,Math.ceil((next-new Date())/86400000));
+  }else if(state.periods.length===1){
+    next=new Date(state.periods[0].startDate);next.setDate(next.getDate()+28);
+    daysAway=Math.max(0,Math.ceil((next-new Date())/86400000));
+  }
+  const tips=u.ageGroup==='menopause'?['Track hot flash frequency','Monitor sleep quality','Note mood patterns']:u.ageGroup==='teen'?['Irregular cycles are normal early on','Iron-rich foods help during periods','Talk to a trusted adult']:['Track cycle length each month','Note symptoms for doctor visits','Stay hydrated during period'];
+  return `<div class="fade-in">
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">${u.ageGroup==='menopause'?'Menopause Tracker':'Period Tracker'}</h2>
+        <p class="page-subtitle">${u.ageGroup==='menopause'?'Menopause and symptom tracking':u.ageGroup==='teen'?'Teen cycle tracking and guidance':'Cycle tracking and AI predictions'}</p>
+      </div>
+      <button class="btn btn-rose btn-sm" onclick="toggleForm('period-form')">Log Period</button>
+    </div>
+    <div class="alert alert-blue" style="background:var(--rose-light);color:var(--rose);border-color:rgba(190,24,93,0.2)">
+      <span style="font-size:13px"><strong>Tips for you:</strong> ${tips.join(' &middot; ')}</span>
+    </div>
+    ${next?`<div class="prediction-card">
+      <div class="prediction-icon-box">${svgIcon('activity')}</div>
+      <div style="flex:1">
+        <div class="prediction-label">Next Period Predicted</div>
+        <div class="prediction-date">${next.toLocaleDateString('en-IN',{weekday:'long',month:'long',day:'numeric'})}</div>
+        <div class="prediction-sub">Average cycle: ${avgCycle} days</div>
+      </div>
+      <div class="days-badge">
+        <div class="days-badge-num">${daysAway}</div>
+        <div class="days-badge-label">DAYS</div>
+      </div>
+    </div>`:''}
+    ${Notification.permission!=='granted'?`<div class="alert alert-amber"><span>Enable notifications to receive period alerts 3 days in advance</span><button class="btn btn-sm" style="background:var(--rose);color:#fff" onclick="enableNotif()">Enable</button></div>`:''}
+    <div class="form-panel rose hidden" id="period-form">
+      <div class="form-panel-title">Log New Period</div>
+      <div class="grid-2">
+        <div class="field"><label>Start Date *</label><input type="date" id="period-start"/></div>
+        <div class="field"><label>End Date</label><input type="date" id="period-end"/></div>
+      </div>
+      <div class="field"><label>Flow Intensity</label>
+        <div class="flow-opts">
+          <div class="flow-opt active light" data-flow="light" onclick="selectFlow(this)">Light</div>
+          <div class="flow-opt medium" data-flow="medium" onclick="selectFlow(this)">Medium</div>
+          <div class="flow-opt heavy" data-flow="heavy" onclick="selectFlow(this)">Heavy</div>
+        </div>
+      </div>
+      <div class="field"><label>Symptoms</label>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:4px" id="sym-tags">
+          ${SYMS.map(s=>`<div class="tag" data-sym="${s}" onclick="toggleSym(this)">${s}</div>`).join('')}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px"><button class="btn btn-rose btn-sm" onclick="addPeriod()">Save Entry</button><button class="btn btn-ghost btn-sm" onclick="toggleForm('period-form')">Cancel</button></div>
+    </div>
+    ${state.periods.length===0?`<div class="empty-state">${svgIcon('flower')}<p>No periods logged yet</p></div>`:`<div class="item-list">${[...state.periods].sort((a,b)=>new Date(b.startDate)-new Date(a.startDate)).map(p=>`
+      <div class="item-card">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+            <div style="width:10px;height:10px;border-radius:50%;background:${p.flow==='heavy'?'var(--red)':p.flow==='light'?'#3B82F6':'var(--primary)'}"></div>
+            <span style="font-weight:700;font-size:15px">${new Date(p.startDate).toLocaleDateString('en-IN',{month:'short',day:'numeric'})}${p.endDate?' – '+new Date(p.endDate).toLocaleDateString('en-IN',{month:'short',day:'numeric'}):''}</span>
+            <span class="badge badge-primary">${p.flow}</span>
+          </div>
+          ${p.symptoms?.length?`<div style="display:flex;flex-wrap:wrap;gap:5px">${p.symptoms.map(s=>`<span style="font-size:11px;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:2px 8px">${s}</span>`).join('')}</div>`:''}
+        </div>
+        <button class="icon-btn danger" onclick="deletePeriod('${p.id}')">${svgIcon('trash')}</button>
+      </div>`).join('')}</div>`}
+  </div>`;
+}
+
+/* ── PATIENT APPOINTMENTS ── */
+function renderPatientAppointments(){
+  const upcoming=[...state.appointments].filter(a=>new Date(a.date)>=new Date()).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const past=[...state.appointments].filter(a=>new Date(a.date)<new Date());
+  return `<div class="fade-in">
+    <div class="page-header">
+      <div><h2 class="page-title">Appointments</h2><p class="page-subtitle">Book and manage your doctor visits</p></div>
+      <button class="btn btn-primary btn-sm" onclick="toggleForm('appt-form')">Book Appointment</button>
+    </div>
+    <div class="form-panel primary hidden" id="appt-form">
+      <div class="form-panel-title">New Appointment</div>
+      <div class="grid-2">
+        <div class="field"><label>Doctor Name *</label><input type="text" id="appt-doc" placeholder="Dr. Mehta"/></div>
+        <div class="field"><label>Specialty</label><input type="text" id="appt-spec" placeholder="Cardiologist"/></div>
+        <div class="field"><label>Date *</label><input type="date" id="appt-date"/></div>
+        <div class="field"><label>Time</label><input type="time" id="appt-time"/></div>
+      </div>
+      <div class="field"><label>Notes</label><input type="text" id="appt-notes" placeholder="Bring previous reports..."/></div>
+      <div style="margin-bottom:14px">
+        <button class="gps-status idle" id="gps-btn-appt" onclick="getLocation('appt')">
+          ${svgIcon('map-pin')} Attach My Location (GPS)
+        </button>
+        <div class="gps-note" id="gps-note-appt"></div>
+      </div>
+      <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="addAppointment()">Save Appointment</button><button class="btn btn-ghost btn-sm" onclick="toggleForm('appt-form')">Cancel</button></div>
+    </div>
+    ${upcoming.length>0?`<div class="section-label">Upcoming</div><div class="item-list" style="margin-bottom:20px">${upcoming.map(a=>apptCard(a,'blue')).join('')}</div>`:''}
+    ${past.length>0?`<div class="section-label">Past</div><div class="item-list" style="opacity:0.55">${past.map(a=>apptCard(a,'blue')).join('')}</div>`:''}
+    ${state.appointments.length===0?`<div class="empty-state">${svgIcon('calendar')}<p>No appointments scheduled</p></div>`:''}
+  </div>`;
+}
+function apptCard(a,color){
+  const mo=new Date(a.date).toLocaleDateString('en-IN',{month:'short'}).toUpperCase();
+  const dy=new Date(a.date).getDate();
+  return `<div class="item-card">
+    <div class="date-card ${color}"><div class="date-card-month">${mo}</div><div class="date-card-day">${dy}</div></div>
+    <div style="flex:1">
+      <div class="item-name">Dr. ${a.doctor||a.patientName||''}</div>
+      <div class="item-meta">${[a.specialty,a.time&&`${a.time}`,a.reason,a.location&&'GPS location saved',a.notes].filter(Boolean).join(' · ')}</div>
+      ${a.location?`<a href="https://maps.google.com/?q=${a.location.lat},${a.location.lng}" target="_blank" class="gps-link" style="margin-top:4px;display:inline-block">View patient location on map</a>`:''}
+    </div>
+    <button class="icon-btn danger" onclick="deleteAppointment('${a.id||a.date}')">${svgIcon('trash')}</button>
+  </div>`;
+}
+
+/* ── SOS ── */
+function renderSOS(){
+  return `<div class="fade-in">
+    <div class="page-header">
+      <div><h2 class="page-title">SOS Alarm System</h2><p class="page-subtitle">GPS-enabled emergency alert system</p></div>
+    </div>
+    <div id="sos-main-card" class="card" style="text-align:center;padding:36px 24px;margin-bottom:20px;transition:background 0.3s">
+      ${renderSOSButton()}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-weight:700;font-size:15px">Emergency Contacts</div>
+      <button class="btn btn-ghost btn-sm" onclick="toggleForm('contact-form')">Add Contact</button>
+    </div>
+    <div class="form-panel red hidden" id="contact-form">
+      <div class="grid-3">
+        <div class="field"><label>Name *</label><input type="text" id="contact-name" placeholder="e.g. Maa"/></div>
+        <div class="field"><label>Phone *</label><input type="text" id="contact-phone" placeholder="+91 98765 43210"/></div>
+        <div class="field"><label>Relation</label><input type="text" id="contact-rel" placeholder="Mother"/></div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="addContact()">Add Contact</button>
+    </div>
+    <div id="contact-list" class="item-list">${renderContacts()}</div>
+  </div>`;
+}
+function renderSOSButton(){
+  if(state.sosState==='idle')return `
+    <button class="sos-button" onclick="startSOS()">
+      <div class="sos-button-label">SOS</div>
+      <div class="sos-button-sub">PRESS FOR EMERGENCY</div>
+    </button>
+    <p class="sos-note">GPS location will be attached to the alert</p>`;
+  if(state.sosState==='locating')return `
+    <div class="sos-countdown" style="background:var(--primary)">
+      <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:#fff">Acquiring GPS...</div>
+    </div>`;
+  if(state.sosState==='counting')return `
+    <div class="sos-countdown">
+      <div class="sos-countdown-num">${state.sosCount}</div>
+      <div class="sos-countdown-text">SENDING IN...</div>
+    </div>
+    ${state.sosLoc?`<p class="gps-note">Location: ${state.sosLoc.lat.toFixed(4)}, ${state.sosLoc.lng.toFixed(4)}</p>`:''}
+    <div style="margin-top:16px"><button class="btn btn-ghost btn-sm" onclick="cancelSOS()">Cancel Alert</button></div>`;
+  if(state.sosState==='sent')return `
+    <div class="sos-sent">
+      <div class="sos-sent-icon">${svgIcon('check-circle')}</div>
+      <div class="sos-sent-label">SENT</div>
+    </div>
+    <p style="color:var(--green);font-weight:700;margin-top:14px">Alert sent to ${state.sosContacts?.length||2} contacts${state.sosLoc?' with GPS location':''}</p>
+    ${state.sosLoc?`<a href="https://maps.google.com/?q=${state.sosLoc.lat},${state.sosLoc.lng}" target="_blank" class="gps-link" style="display:block;margin-top:6px">View your location on map</a>`:''}
+    <div style="margin-top:14px"><button class="btn btn-ghost btn-sm" onclick="resetSOS()">Reset</button></div>`;
+}
+function renderContacts(){
+  const contacts=state.sosContacts||[
+    {id:1,name:'Maa',phone:'+91 98765 43210',relation:'Mother'},
+    {id:2,name:'Dr. Mehta',phone:'+91 99887 76655',relation:'Doctor'},
+  ];
+  state.sosContacts=contacts;
+  return contacts.map(c=>`
+    <div class="contact-row">
+      <div class="contact-initials">${c.name[0].toUpperCase()}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14px">${c.name}</div>
+        <div style="font-size:12px;color:var(--muted)">${c.phone}${c.relation?' · '+c.relation:''}</div>
+      </div>
+      <a href="tel:${c.phone}" class="call-btn">Call</a>
+      <button class="icon-btn danger" onclick="deleteContact('${c.id}')">${svgIcon('x')}</button>
+    </div>`).join('');
+}
+
+/* ── DOCTOR HOME ── */
+function renderDoctorHome(){
+  const u=state.user;
+  const todayStr=new Date().toISOString().split('T')[0];
+  const todayAppts=state.docAppointments.filter(a=>a.date===todayStr);
+  const upcoming=state.docAppointments.filter(a=>a.date>=todayStr).sort((a,b)=>a.date.localeCompare(b.date));
+  const male=state.patients.filter(p=>p.gender==='male').length;
+  const female=state.patients.filter(p=>p.gender==='female').length;
+  const other=state.patients.filter(p=>!p.gender||p.gender==='other').length;
+  return `<div class="fade-in">
+    <div style="margin-bottom:24px">
+      <h1 style="font-family:var(--font-display);font-size:28px;font-weight:600;letter-spacing:-0.02em">Welcome, <em style="font-style:italic;color:var(--purple)">Dr. ${u.name?.split(' ').slice(-1)[0]}</em></h1>
+      <p style="color:var(--muted);font-size:13px;margin-top:4px">${new Date().toLocaleDateString('en-IN',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card purple card-hover" onclick="navigateTo('patients')">
+        <div class="stat-icon">${svgIcon('users')}</div>
+        <div class="stat-value">${state.patients.length}</div>
+        <div class="stat-label">Total Patients</div>
+        <div class="stat-sub">Under care</div>
+      </div>
+      <div class="stat-card teal card-hover" onclick="navigateTo('doc-appointments')">
+        <div class="stat-icon">${svgIcon('calendar')}</div>
+        <div class="stat-value">${todayAppts.length}</div>
+        <div class="stat-label">Today's Appointments</div>
+        <div class="stat-sub">${upcoming.length} upcoming</div>
+      </div>
+      <div class="stat-card blue card-hover" onclick="navigateTo('prescriptions')">
+        <div class="stat-icon">${svgIcon('clipboard')}</div>
+        <div class="stat-value">${state.prescriptions.length}</div>
+        <div class="stat-label">Prescriptions</div>
+        <div class="stat-sub">Written</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:14px;display:flex;align-items:center;gap:10px">Today's Schedule <span class="badge badge-purple">${todayAppts.length} appointments</span></div>
+      ${todayAppts.length===0?`<p style="color:var(--muted);font-size:13px">No appointments today. <button onclick="navigateTo('doc-appointments')" style="color:var(--purple);font-weight:700;border:none;background:none;cursor:pointer;font-size:13px">Add one</button></p>`
+      :todayAppts.map(a=>`<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)">
+        <div class="item-avatar purple" style="width:36px;height:36px;border-radius:10px;font-size:14px">${a.patientName?.[0]||'P'}</div>
+        <div style="flex:1"><div style="font-weight:600;font-size:13px">${a.patientName}</div><div style="color:var(--muted);font-size:11px">${a.time?a.time:''} ${a.reason?'· '+a.reason:''}</div></div>
+        ${a.location?`<span class="badge badge-primary" style="font-size:10px">GPS</span>`:''}
+      </div>`).join('')}
+    </div>
+    ${state.patients.length>0?`<div class="gender-breakdown">
+      <div class="gender-card male"><div class="gender-card-num">${male}</div><div class="gender-card-label">Male</div></div>
+      <div class="gender-card female"><div class="gender-card-num">${female}</div><div class="gender-card-label">Female</div></div>
+      <div class="gender-card other"><div class="gender-card-num">${other}</div><div class="gender-card-label">Other</div></div>
+    </div>`:''}
+  </div>`;
+}
+
+/* ── DOCTOR: PATIENTS ── */
+function renderPatients(){
+  const female=state.patients.filter(p=>p.gender==='female');
+  const male=state.patients.filter(p=>p.gender==='male');
+  const other=state.patients.filter(p=>!p.gender||p.gender==='other');
+  return `<div class="fade-in">
+    <div class="page-header">
+      <div><h2 class="page-title">My Patients</h2><p class="page-subtitle">Patient records organized by gender and age group</p></div>
+      <button class="btn btn-purple btn-sm" onclick="toggleForm('patient-form')">Add Patient</button>
+    </div>
+    <div class="form-panel purple hidden" id="patient-form">
+      <div class="form-panel-title">New Patient</div>
+      <div class="grid-2">
+        <div class="field"><label>Patient Name *</label><input type="text" id="pat-name" placeholder="Priya Sharma"/></div>
+        <div class="field"><label>Age</label><input type="text" id="pat-age" placeholder="28"/></div>
+        <div class="field"><label>Phone</label><input type="text" id="pat-phone" placeholder="+91 98765 43210"/></div>
+        <div class="field"><label>Condition / Diagnosis</label><input type="text" id="pat-cond" placeholder="Hypertension"/></div>
+      </div>
+      <div class="field"><label>Gender</label>
+        <div class="gender-row">
+          <div class="gender-opt male active" data-g="male" onclick="selectPatientGender(this)">Male</div>
+          <div class="gender-opt female" data-g="female" onclick="selectPatientGender(this)">Female</div>
+          <div class="gender-opt other" data-g="other" onclick="selectPatientGender(this)">Other</div>
+        </div>
+      </div>
+      <div class="field"><label>Age Group</label>
+        <div class="age-grid">${Object.entries(AGE_GROUPS).map(([k,v])=>`<div class="age-opt${k==='adult'?' active':''}" data-age="${k}" onclick="selectPatientAge(this)">${v.label}</div>`).join('')}</div>
+      </div>
+      <button class="btn btn-purple btn-sm" onclick="addPatient()">Save Patient</button>
+    </div>
+    ${state.patients.length===0?`<div class="empty-state">${svgIcon('users')}<p>No patients added yet</p></div>`:''}
+    ${female.length>0?`<div class="gender-section-title female">Female Patients (${female.length})</div><div class="item-list" style="margin-bottom:16px">${female.map(p=>patientCard(p)).join('')}</div>`:''}
+    ${male.length>0?`<div class="gender-section-title male">Male Patients (${male.length})</div><div class="item-list" style="margin-bottom:16px">${male.map(p=>patientCard(p)).join('')}</div>`:''}
+    ${other.length>0?`<div class="gender-section-title other">Other Patients (${other.length})</div><div class="item-list">${other.map(p=>patientCard(p)).join('')}</div>`:''}
+  </div>`;
+}
+function patientCard(p){
+  const color=p.gender==='female'?'rose':p.gender==='male'?'blue':'purple';
+  return `<div class="item-card">
+    <div class="item-avatar ${color}">${p.name[0].toUpperCase()}</div>
+    <div style="flex:1">
+      <div class="item-name">${p.name}</div>
+      <div class="item-meta">${[p.age&&`Age ${p.age}`,p.phone,p.ageGroup&&AGE_GROUPS[p.ageGroup]?.label].filter(Boolean).join(' · ')}</div>
+    </div>
+    ${p.condition?`<span class="badge badge-purple">${p.condition}</span>`:''}
+    <div style="font-size:11px;color:var(--muted)">${p.addedOn||''}</div>
+    <button class="icon-btn danger" onclick="deletePatient('${p.id}')">${svgIcon('trash')}</button>
+  </div>`;
+}
+
+/* ── DOCTOR APPOINTMENTS ── */
+function renderDocAppointments(){
+  const today=new Date().toISOString().split('T')[0];
+  const upcoming=[...state.docAppointments].filter(a=>a.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+  const past=[...state.docAppointments].filter(a=>a.date<today);
+  return `<div class="fade-in">
+    <div class="page-header">
+      <div><h2 class="page-title">Appointments</h2><p class="page-subtitle">Patient appointment schedule</p></div>
+      <button class="btn btn-purple btn-sm" onclick="toggleForm('docappt-form')">Add Appointment</button>
+    </div>
+    <div class="form-panel purple hidden" id="docappt-form">
+      <div class="form-panel-title">New Appointment</div>
+      <div class="grid-2">
+        <div class="field"><label>Patient Name *</label><input type="text" id="docappt-pat" placeholder="Priya Sharma"/></div>
+        <div class="field"><label>Reason</label><input type="text" id="docappt-reason" placeholder="Follow-up / Checkup"/></div>
+        <div class="field"><label>Date *</label><input type="date" id="docappt-date"/></div>
+        <div class="field"><label>Time</label><input type="time" id="docappt-time"/></div>
+      </div>
+      <div style="margin-bottom:14px">
+        <button class="gps-status idle" id="gps-btn-docappt" onclick="getLocation('docappt')">
+          ${svgIcon('map-pin')} Attach Patient Location (GPS)
+        </button>
+        <div class="gps-note" id="gps-note-docappt"></div>
+      </div>
+      <div style="display:flex;gap:8px"><button class="btn btn-purple btn-sm" onclick="addDocAppointment()">Save Appointment</button><button class="btn btn-ghost btn-sm" onclick="toggleForm('docappt-form')">Cancel</button></div>
+    </div>
+    ${upcoming.length>0?`<div class="section-label">Upcoming</div><div class="item-list" style="margin-bottom:20px">${upcoming.map(a=>apptCard(a,'purple')).join('')}</div>`:''}
+    ${past.length>0?`<div class="section-label">Past</div><div class="item-list" style="opacity:0.5">${past.map(a=>apptCard(a,'purple')).join('')}</div>`:''}
+    ${state.docAppointments.length===0?`<div class="empty-state">${svgIcon('calendar')}<p>No appointments yet</p></div>`:''}
+  </div>`;
+}
+
+/* ── PRESCRIPTIONS ── */
+function renderPrescriptions(){
+  return `<div class="fade-in">
+    <div class="page-header">
+      <div><h2 class="page-title">Prescriptions</h2><p class="page-subtitle">Write and manage patient prescriptions</p></div>
+      <button class="btn btn-purple btn-sm" onclick="toggleForm('rx-form')">Write Prescription</button>
+    </div>
+    <div class="form-panel purple hidden" id="rx-form">
+      <div class="form-panel-title">New Prescription</div>
+      <div class="grid-2">
+        <div class="field"><label>Patient *</label><input type="text" id="rx-patient" placeholder="Priya Sharma"/></div>
+        <div class="field"><label>Medicine *</label><input type="text" id="rx-med" placeholder="Paracetamol 500mg"/></div>
+        <div class="field"><label>Dosage</label><input type="text" id="rx-dosage" placeholder="1 tablet twice daily"/></div>
+        <div class="field"><label>Duration</label><input type="text" id="rx-dur" placeholder="7 days"/></div>
+      </div>
+      <div class="field"><label>Notes</label><input type="text" id="rx-notes" placeholder="Take after meals, avoid alcohol..."/></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-purple btn-sm" onclick="addPrescription()">Save Prescription</button><button class="btn btn-ghost btn-sm" onclick="toggleForm('rx-form')">Cancel</button></div>
+    </div>
+    ${state.prescriptions.length===0?`<div class="empty-state">${svgIcon('clipboard')}<p>No prescriptions written yet</p></div>`:`<div class="item-list">${[...state.prescriptions].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(p=>`
+      <div class="item-card" style="border-left:4px solid var(--purple)">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+            <span class="badge badge-purple">${p.patientName}</span>
+            <span style="font-size:11px;color:var(--muted)">${p.date}</span>
+          </div>
+          <div style="font-weight:700;font-size:14px">${p.medicine}</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:3px">${[p.dosage,p.duration&&`Duration: ${p.duration}`,p.notes].filter(Boolean).join(' · ')}</div>
+        </div>
+        <button class="icon-btn danger" onclick="deletePrescription('${p.id}')">${svgIcon('trash')}</button>
+      </div>`).join('')}</div>`}
+  </div>`;
+}
+
+/* ── SCHEDULE ── */
+function renderSchedule(){
+  const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  return `<div class="fade-in">
+    <div class="page-header">
+      <div><h2 class="page-title">My Schedule</h2><p class="page-subtitle">Set your weekly availability</p></div>
+      <button class="btn btn-purple btn-sm" onclick="toggleForm('sched-form')">Add Slot</button>
+    </div>
+    <div class="form-panel purple hidden" id="sched-form">
+      <div class="form-panel-title">New Time Slot</div>
+      <div class="grid-4">
+        <div class="field"><label>Day</label>
+          <select id="sched-day">${DAYS.map(d=>`<option>${d}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>From *</label><input type="time" id="sched-from"/></div>
+        <div class="field"><label>To *</label><input type="time" id="sched-to"/></div>
+        <div class="field"><label>Location</label><input type="text" id="sched-loc" placeholder="Clinic / Hospital"/></div>
+      </div>
+      <div style="display:flex;gap:8px"><button class="btn btn-purple btn-sm" onclick="addSchedule()">Save Slot</button><button class="btn btn-ghost btn-sm" onclick="toggleForm('sched-form')">Cancel</button></div>
+    </div>
+    ${state.schedules.length===0?`<div class="empty-state">${svgIcon('schedule')}<p>No schedule added yet</p></div>`
+    :DAYS.map(d=>{const slots=state.schedules.filter(s=>s.day===d);if(!slots.length)return'';return`
+      <div style="margin-bottom:16px">
+        <div style="font-size:12px;font-weight:800;color:var(--purple);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px">${d}</div>
+        <div class="item-list">${slots.map(s=>`
+          <div class="item-card">
+            <div style="width:40px;height:40px;border-radius:11px;background:var(--purple-light);display:flex;align-items:center;justify-content:center;flex-shrink:0">${svgIcon('schedule')}</div>
+            <div style="flex:1">
+              <div style="font-weight:700;font-size:14px">${s.from} – ${s.to}</div>
+              ${s.location?`<div style="color:var(--muted);font-size:12px">${s.location}</div>`:''}
+            </div>
+            <button class="icon-btn danger" onclick="deleteSchedule('${s.id}')">${svgIcon('trash')}</button>
+          </div>`).join('')}
+        </div>
+      </div>`}).join('')}
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   EVENT HANDLERS
+═══════════════════════════════════════════════════════════ */
+function attachPageEvents(id){}// hooks if needed
+
+function toggleForm(id){
+  const el=document.getElementById(id);
+  if(el)el.classList.toggle('hidden');
+}
+
+async function enableNotif(){
+  const g=await requestNotif();
+  if(g)sendNotif('Reminders enabled','You will receive alerts for medicines and period');
+  navigateTo(state.activePage);
+}
+
+/* ── MEDICINE ACTIONS ── */
+function addMedicine(){
+  const name=document.getElementById('med-name')?.value.trim();
+  if(!name)return;
+  const m={id:Date.now()+'',name,dosage:document.getElementById('med-dosage')?.value.trim(),
+    times:(document.getElementById('med-times')?.value||'').split(',').map(t=>t.trim()).filter(Boolean),
+    notes:document.getElementById('med-notes')?.value.trim(),taken:{}};
+  state.medicines.push(m);saveData('medicines');navigateTo('medicine');
+}
+function toggleMed(id){
+  const today=new Date().toDateString();
+  state.medicines=state.medicines.map(m=>m.id===id?{...m,taken:{...m.taken,[today]:!m.taken?.[today]}}:m);
+  saveData('medicines');navigateTo('medicine');
+}
+function deleteMedicine(id){
+  state.medicines=state.medicines.filter(m=>m.id!==id);saveData('medicines');navigateTo('medicine');
+}
+
+/* ── PERIOD ACTIONS ── */
+let selectedFlow='light';
+function selectFlow(el){
+  document.querySelectorAll('.flow-opt').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active',el.dataset.flow);selectedFlow=el.dataset.flow;
+}
+function toggleSym(el){el.classList.toggle('active');el.classList.toggle('rose')}
+function addPeriod(){
+  const start=document.getElementById('period-start')?.value;
+  if(!start)return;
+  const syms=[...document.querySelectorAll('#sym-tags .tag.active')].map(t=>t.dataset.sym);
+  const p={id:Date.now()+'',startDate:start,endDate:document.getElementById('period-end')?.value||'',flow:selectedFlow,symptoms:syms};
+  state.periods.push(p);saveData('periods');navigateTo('period');
+}
+function deletePeriod(id){
+  state.periods=state.periods.filter(p=>p.id!==id);saveData('periods');navigateTo('period');
+}
+
+/* ── APPOINTMENT ACTIONS ── */
+function addAppointment(){
+  const doc=document.getElementById('appt-doc')?.value.trim();
+  const date=document.getElementById('appt-date')?.value;
+  if(!doc||!date)return;
+  const a={id:Date.now()+'',doctor:doc,specialty:document.getElementById('appt-spec')?.value.trim(),
+    date,time:document.getElementById('appt-time')?.value,
+    notes:document.getElementById('appt-notes')?.value.trim(),
+    location:state.gpsStatus['appt']||null};
+  state.appointments.push(a);saveData('appointments');navigateTo('appointment');
+}
+function deleteAppointment(id){
+  state.appointments=state.appointments.filter(a=>a.id!==id);saveData('appointments');navigateTo('appointment');
+}
+
+/* ── SOS ACTIONS ── */
+function startSOS(){
+  state.sosState='locating';updateSOSCard();
+  navigator.geolocation?.getCurrentPosition(
+    p=>{state.sosLoc={lat:p.coords.latitude,lng:p.coords.longitude};beginSosCountdown()},
+    ()=>{state.sosLoc=null;beginSosCountdown()},
+    {timeout:5000}
+  );
+  setTimeout(()=>{if(state.sosState==='locating'){state.sosLoc=null;beginSosCountdown()}},5500);
+}
+function beginSosCountdown(){
+  state.sosState='counting';state.sosCount=5;updateSOSCard();
+  sendNotif('SOS Triggered',`Emergency alert by ${state.user?.name||'User'}`);
+  state.sosInterval=setInterval(()=>{
+    state.sosCount--;updateSOSCard();
+    if(state.sosCount<=0){clearInterval(state.sosInterval);state.sosState='sent';updateSOSCard()}
+  },1000);
+}
+function cancelSOS(){
+  clearInterval(state.sosInterval);state.sosState='idle';state.sosLoc=null;updateSOSCard();
+}
+function resetSOS(){state.sosState='idle';state.sosLoc=null;updateSOSCard()}
+function updateSOSCard(){
+  const el=document.getElementById('sos-main-card');if(!el)return;
+  el.style.background=state.sosState==='sent'?'var(--green-light)':state.sosState==='counting'?'var(--amber-light)':'var(--red-light)';
+  el.innerHTML=renderSOSButton();
+}
+function addContact(){
+  const name=document.getElementById('contact-name')?.value.trim();
+  const phone=document.getElementById('contact-phone')?.value.trim();
+  if(!name||!phone)return;
+  state.sosContacts=state.sosContacts||[];
+  state.sosContacts.push({id:Date.now()+'',name,phone,relation:document.getElementById('contact-rel')?.value.trim()});
+  const cl=document.getElementById('contact-list');if(cl)cl.innerHTML=renderContacts();
+  toggleForm('contact-form');
+}
+function deleteContact(id){
+  state.sosContacts=(state.sosContacts||[]).filter(c=>c.id!==id+'');
+  const cl=document.getElementById('contact-list');if(cl)cl.innerHTML=renderContacts();
+}
+
+/* ── DOCTOR ACTIONS ── */
+let newPatGender='male',newPatAge='adult';
+function selectPatientGender(el){document.querySelectorAll('#patient-form .gender-opt').forEach(e=>e.classList.remove('active'));el.classList.add('active');newPatGender=el.dataset.g}
+function selectPatientAge(el){document.querySelectorAll('#patient-form .age-opt').forEach(e=>e.classList.remove('active'));el.classList.add('active');newPatAge=el.dataset.age}
+function addPatient(){
+  const name=document.getElementById('pat-name')?.value.trim();if(!name)return;
+  state.patients.push({id:Date.now()+'',name,age:document.getElementById('pat-age')?.value.trim(),
+    gender:newPatGender,phone:document.getElementById('pat-phone')?.value.trim(),
+    condition:document.getElementById('pat-cond')?.value.trim(),ageGroup:newPatAge,
+    addedOn:new Date().toISOString().split('T')[0]});
+  saveData('patients');navigateTo('patients');
+}
+function deletePatient(id){state.patients=state.patients.filter(p=>p.id!==id);saveData('patients');navigateTo('patients')}
+
+function addDocAppointment(){
+  const pat=document.getElementById('docappt-pat')?.value.trim();
+  const date=document.getElementById('docappt-date')?.value;if(!pat||!date)return;
+  state.docAppointments.push({id:Date.now()+'',patientName:pat,date,
+    time:document.getElementById('docappt-time')?.value,
+    reason:document.getElementById('docappt-reason')?.value.trim(),
+    location:state.gpsStatus['docappt']||null});
+  saveData('docAppointments');navigateTo('doc-appointments');
+}
+function deleteAppointment(id){
+  const pg=state.activePage;
+  if(pg==='doc-appointments'){state.docAppointments=state.docAppointments.filter(a=>a.id!==id);saveData('docAppointments');navigateTo('doc-appointments')}
+  else{state.appointments=state.appointments.filter(a=>a.id!==id);saveData('appointments');navigateTo('appointment')}
+}
+
+function addPrescription(){
+  const pat=document.getElementById('rx-patient')?.value.trim();
+  const med=document.getElementById('rx-med')?.value.trim();if(!pat||!med)return;
+  state.prescriptions.push({id:Date.now()+'',patientName:pat,medicine:med,
+    dosage:document.getElementById('rx-dosage')?.value.trim(),
+    duration:document.getElementById('rx-dur')?.value.trim(),
+    notes:document.getElementById('rx-notes')?.value.trim(),
+    date:new Date().toISOString().split('T')[0]});
+  saveData('prescriptions');navigateTo('prescriptions');
+}
+function deletePrescription(id){state.prescriptions=state.prescriptions.filter(p=>p.id!==id);saveData('prescriptions');navigateTo('prescriptions')}
+
+function addSchedule(){
+  const from=document.getElementById('sched-from')?.value;
+  const to=document.getElementById('sched-to')?.value;if(!from||!to)return;
+  state.schedules.push({id:Date.now()+'',day:document.getElementById('sched-day')?.value,from,to,location:document.getElementById('sched-loc')?.value.trim()});
+  saveData('schedules');navigateTo('schedule');
+}
+function deleteSchedule(id){state.schedules=state.schedules.filter(s=>s.id!==id);saveData('schedules');navigateTo('schedule')}
+</script>
+</body>
+</html>

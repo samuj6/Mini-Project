@@ -1,0 +1,239 @@
+# Step-by-Step Backend Setup Guide for PranaSetu
+
+## About the Steps Above
+**Yes, you can use the steps I provided earlier - they're now implemented as actual files!** Here's what's different:
+- ✅ Already created backend folder structure
+- ✅ Already created package.json with dependencies
+- ✅ Already created Express server with routes
+- ✅ Already created sample API endpoints
+- ✅ You only need to install and run now!
+
+---
+
+## STEP-BY-STEP IMPLEMENTATION
+
+### **STEP 1: Install Node.js** ⬅️ START HERE
+1. Go to https://nodejs.org/
+2. Download **LTS version** (18.x or 20.x)
+3. Run the installer and follow instructions
+4. Verify installation:
+   - Open **PowerShell** and type:
+   ```bash
+   node --version
+   npm --version
+   ```
+   - You should see version numbers
+
+---
+
+### **STEP 2: Navigate to Backend Folder**
+In PowerShell:
+```bash
+cd "C:\Users\Hp\Desktop\mini project\backend"
+```
+
+---
+
+### **STEP 3: Install Dependencies**
+```bash
+npm install
+```
+
+This will:
+- Read package.json
+- Download Express, CORS, and dotenv packages
+- Create node_modules folder
+- Generate package-lock.json
+
+**Wait for it to finish** (shows "added X packages")
+
+---
+
+### **STEP 4: Start the Backend Server**
+
+**Development mode (recommended - auto-restarts):**
+```bash
+npm run dev
+```
+
+**OR Production mode:**
+```bash
+npm start
+```
+
+You should see:
+```
+✓ PranaSetu Backend running on http://localhost:5000
+✓ API Test: http://localhost:5000/api/health/status
+```
+
+---
+
+### **STEP 5: Test the Backend**
+
+Keep PowerShell open (backend running), then open a **NEW PowerShell window**:
+
+**Test 1: Check Status**
+```bash
+curl http://localhost:5000/api/health/status
+```
+
+You should get:
+```json
+{
+  "status": "Backend is running!",
+  "timestamp": "2026-04-13T...",
+  "uptime": 12.345
+}
+```
+
+**Test 2: Register a User**
+```bash
+curl -X POST http://localhost:5000/api/users/register `
+  -H "Content-Type: application/json" `
+  -d '{"email":"test@example.com","password":"123456","fullName":"John Doe"}'
+```
+
+You should get:
+```json
+{
+  "message": "User registered successfully",
+  "user": {"id": ..., "email": "test@example.com", "fullName": "John Doe"}
+}
+```
+
+---
+
+### **STEP 6: Connect Frontend to Backend**
+
+Edit your **pranasetu.html** and add this inside the `<script>` section:
+
+```javascript
+// At the top of your script section
+const API_URL = 'http://localhost:5000/api';
+
+// Function to login
+async function loginUser(email, password) {
+  const response = await fetch(`${API_URL}/users/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  const data = await response.json();
+  console.log('Login response:', data);
+  return data;
+}
+
+// Function to log health data
+async function logHealthData(heartRate, bloodPressure, oxygenLevel, temperature) {
+  const response = await fetch(`${API_URL}/health/log`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ heartRate, bloodPressure, oxygenLevel, temperature })
+  });
+  const data = await response.json();
+  console.log('Health logged:', data);
+  return data;
+}
+```
+
+Or use the complete file provided: `frontend-integration.js`
+
+---
+
+### **STEP 7: Verify Frontend-Backend Connection**
+
+1. Open pranasetu.html in your browser
+2. Open **Developer Tools** (F12)
+3. Go to **Console** tab
+4. You should see connection messages if successful
+5. Test by calling in console:
+```javascript
+loginUser('test@example.com', '123456')
+```
+
+---
+
+## Project Structure After Setup
+
+```
+mini project/
+├── pranasetu.html              (Your frontend)
+├── frontend-integration.js     (API functions)
+├── backend/                    (NEW Backend folder)
+│   ├── node_modules/           (Downloaded packages)
+│   ├── routes/
+│   │   ├── health.js           (Health endpoints)
+│   │   └── users.js            (User endpoints)
+│   ├── server.js               (Main server)
+│   ├── package.json            (Dependencies list)
+│   ├── package-lock.json       (Lock file)
+│   ├── .env                    (Environment variables)
+│   ├── .gitignore              (Git ignore)
+│   └── README.md               (Backend documentation)
+```
+
+---
+
+## API Endpoints Available
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| GET | `/api/health/status` | Check if backend is running |
+| POST | `/api/health/log` | Log health data |
+| GET | `/api/health/history/:userId` | Get user's health history |
+| POST | `/api/users/register` | Register new user |
+| POST | `/api/users/login` | Login user |
+| GET | `/api/users/profile/:userId` | Get user profile |
+| PUT | `/api/users/profile/:userId` | Update user profile |
+
+---
+
+## Common Issues
+
+### **Issue: "npm not found"**
+- Node.js not installed correctly
+- Restart PowerShell after installing Node.js
+- Try: `npm --version`
+
+### **Issue: "Port 5000 already in use"**
+Change in `.env`:
+```
+PORT=5001
+```
+Then restart server
+
+### **Issue: CORS errors in browser**
+Make sure backend is running before opening frontend
+
+### **Issue: "Cannot find module"**
+Run again:
+```bash
+npm install
+```
+
+---
+
+## Next Steps (Optional)
+
+1. **Add Database** - MongoDB or PostgreSQL
+2. **Add Authentication** - JWT tokens
+3. **Hash Passwords** - Use bcrypt
+4. **Add Validation** - Input validation
+5. **Deploy** - Heroku, AWS, or similar
+
+---
+
+## Troubleshooting Checklist
+
+- [ ] Node.js version 16+ installed
+- [ ] Backend folder created at correct path
+- [ ] `npm install` completed successfully
+- [ ] `npm run dev` shows server running message
+- [ ] Backend accessible at `http://localhost:5000`
+- [ ] API endpoints respond to test requests
+- [ ] Frontend can call backend functions
+
+---
+
+**Need Help?** Check the backend/README.md for more details!
